@@ -126,18 +126,27 @@
     if (!audioContext) return;
     try {
       if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
-      const oscillator = audioContext.createOscillator();
       const gain = audioContext.createGain();
       const now = audioContext.currentTime;
-      oscillator.type = 'sine';
-      oscillator.frequency.setValueAtTime(880, now);
+      const fundamental = audioContext.createOscillator();
+      const overtone = audioContext.createOscillator();
+      const overtoneGain = audioContext.createGain();
+      fundamental.type = 'sine';
+      fundamental.frequency.setValueAtTime(1046.5, now);
+      overtone.type = 'sine';
+      overtone.frequency.setValueAtTime(1568, now);
+      overtoneGain.gain.setValueAtTime(0.22, now);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.22, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
-      oscillator.connect(gain);
+      gain.gain.exponentialRampToValueAtTime(0.82, now + 0.012);
+      gain.gain.setTargetAtTime(0.0001, now + 0.025, 0.16);
+      fundamental.connect(gain);
+      overtone.connect(overtoneGain);
+      overtoneGain.connect(gain);
       gain.connect(audioContext.destination);
-      oscillator.start(now);
-      oscillator.stop(now + 0.23);
+      fundamental.start(now);
+      overtone.start(now);
+      fundamental.stop(now + 0.55);
+      overtone.stop(now + 0.55);
     } catch { /* Keep the visual and notification alerts available if sound fails. */ }
   }
 
