@@ -688,11 +688,9 @@
       try {
         const file = await fileHandle.getFile();
         const contents = await file.text();
-        if (contents.trim()) {
-          logs = JSON.parse(contents);
-        } else {
-          logs = [];
-        }
+        const parsedLogs = contents.trim() ? JSON.parse(contents) : [];
+        if (!isValidHealthLogs(parsedLogs)) throw new Error("Invalid health log data");
+        logs = parsedLogs;
         onFileHandleSecured();
         updateMetricsAndCharts();
         renderHistoryTable();
@@ -708,6 +706,22 @@
           <i class="fa-solid fa-circle-check"></i> Syncing: health-tracker-data.json
         </span>
       `;
+    }
+
+    function isValidHealthLogs(value) {
+      return Array.isArray(value) && value.every(log =>
+        log && typeof log === 'object' && !Array.isArray(log)
+      );
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[char]);
     }
 
     async function connectLocalFileHandle() {
@@ -1126,11 +1140,11 @@
         if (log.status === 'High') badgeClass = "bg-rose-100 text-rose-800";
 
         tr.innerHTML = `
-          <td class="py-2.5 px-3 text-slate-600">${formatDate(log.timestamp)}</td>
-          <td class="py-2.5 px-3 font-medium text-slate-800">${catText}</td>
-          <td class="py-2.5 px-3 font-semibold text-slate-900">${valText}</td>
+          <td class="py-2.5 px-3 text-slate-600">${escapeHTML(formatDate(log.timestamp))}</td>
+          <td class="py-2.5 px-3 font-medium text-slate-800">${escapeHTML(catText)}</td>
+          <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHTML(valText)}</td>
           <td class="py-2.5 px-3">
-            <span class="px-2 py-0.5 font-bold text-[10px] rounded-full ${badgeClass}">${log.status}</span>
+            <span class="px-2 py-0.5 font-bold text-[10px] rounded-full ${badgeClass}">${escapeHTML(log.status)}</span>
           </td>
         `;
         tbody.appendChild(tr);
@@ -1356,15 +1370,15 @@
         if (log.status === 'High') badgeClass = "bg-rose-100 text-rose-800 border-rose-300";
 
         tr.innerHTML = `
-          <td class="py-3 px-4 font-medium text-slate-900">${formatDate(log.timestamp)}</td>
-          <td class="py-3 px-4 text-slate-700">${catText}</td>
-          <td class="py-3 px-4 font-bold text-slate-900">${valText}</td>
-          <td class="py-3 px-4 text-slate-500">${extraText}</td>
+          <td class="py-3 px-4 font-medium text-slate-900">${escapeHTML(formatDate(log.timestamp))}</td>
+          <td class="py-3 px-4 text-slate-700">${escapeHTML(catText)}</td>
+          <td class="py-3 px-4 font-bold text-slate-900">${escapeHTML(valText)}</td>
+          <td class="py-3 px-4 text-slate-500">${escapeHTML(extraText)}</td>
           <td class="py-3 px-4">
-            <span class="px-2.5 py-0.5 text-xs font-bold rounded-full border ${badgeClass}">${log.status}</span>
+            <span class="px-2.5 py-0.5 text-xs font-bold rounded-full border ${badgeClass}">${escapeHTML(log.status)}</span>
           </td>
           <td class="py-3 px-4 text-right no-print">
-            <button onclick="deleteLog('${log.id}')" class="text-slate-400 hover:text-rose-600 transition-colors p-1" title="Delete entry">
+            <button data-delete-log data-log-id="${escapeHTML(log.id)}" class="text-slate-400 hover:text-rose-600 transition-colors p-1" title="Delete entry">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
             </button>
           </td>
@@ -1375,12 +1389,17 @@
     }
 
     async function deleteLog(id) {
-      logs = logs.filter(l => l.id !== id);
+      logs = logs.filter(l => String(l.id) !== String(id));
       await persistDataToFile();
       updateMetricsAndCharts();
       renderHistoryTable();
       showToast("Entry deleted successfully from JSON file.");
     }
+
+    document.getElementById('history-tbody').addEventListener('click', event => {
+      const button = event.target.closest('[data-delete-log]');
+      if (button) deleteLog(button.dataset.logId);
+    });
 
     function clearAllData() {
       if (logs.length === 0) return;
@@ -1490,7 +1509,7 @@
       reader.onload = async function(e) {
         try {
           const importedLogs = JSON.parse(e.target.result);
-          if (Array.isArray(importedLogs)) {
+          if (isValidHealthLogs(importedLogs)) {
             logs = importedLogs;
             await persistDataToFile();
             updateMetricsAndCharts();

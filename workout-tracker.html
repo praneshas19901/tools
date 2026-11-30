@@ -409,11 +409,9 @@
       try {
         const file = await fileHandle.getFile();
         const contents = await file.text();
-        if (contents.trim()) {
-          savedLogs = JSON.parse(contents);
-        } else {
-          savedLogs = [];
-        }
+        const parsedLogs = contents.trim() ? JSON.parse(contents) : [];
+        if (!isValidWorkoutLogs(parsedLogs)) throw new Error("Invalid workout log data");
+        savedLogs = parsedLogs;
         onFileHandleSecured();
         renderActiveSession();
         updateDashboardSummary();
@@ -430,6 +428,22 @@
           <i class="fa-solid fa-circle-check"></i> Syncing: workout-tracker-data.json
         </span>
       `;
+    }
+
+    function isValidWorkoutLogs(value) {
+      return Array.isArray(value) && value.every(log =>
+        log && typeof log === 'object' && !Array.isArray(log) && Array.isArray(log.exercises)
+      );
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[char]);
     }
 
     async function connectLocalFileHandle() {
@@ -775,6 +789,33 @@
 
     function renderActiveSession() {
       const container = document.getElementById('exercise-list');
+      if (!container.dataset.actionHandlerAttached) {
+        container.addEventListener('click', event => {
+          const button = event.target.closest('[data-exercise-action]');
+          if (!button || !container.contains(button)) return;
+          const id = Number(button.dataset.exerciseId);
+          if (!Number.isSafeInteger(id)) return;
+
+          switch (button.dataset.exerciseAction) {
+            case 'toggle':
+              toggleExerciseTimer(id);
+              break;
+            case 'reset':
+              resetExerciseTimer(id);
+              break;
+            case 'remove':
+              removeExerciseItem(id);
+              break;
+            case 'sets':
+              adjustSets(id, Number(button.dataset.delta));
+              break;
+            case 'reps':
+              adjustReps(id, Number(button.dataset.delta));
+              break;
+          }
+        });
+        container.dataset.actionHandlerAttached = 'true';
+      }
 
       if (activeSession.length === 0) {
         container.innerHTML = `
@@ -792,28 +833,28 @@
             : `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
 
           return `
-            <div id="ex-card-${item.id}" class="bg-slate-900 border border-slate-700/80 rounded-xl p-4 space-y-3">
+            <div id="ex-card-${escapeHTML(item.id)}" class="bg-slate-900 border border-slate-700/80 rounded-xl p-4 space-y-3">
               <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
                 <div class="space-y-1">
                   <div class="flex items-center space-x-2">
-                    <span class="font-bold text-slate-100 text-base">${item.name}</span>
-                    <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-indigo-400 border border-indigo-500/20">${item.type}</span>
+                    <span class="font-bold text-slate-100 text-base">${escapeHTML(item.name)}</span>
+                    <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-indigo-400 border border-indigo-500/20">${escapeHTML(item.type)}</span>
                   </div>
                   <div class="flex items-center space-x-4 text-xs text-slate-400">
                     <span><i class="fa-solid fa-stopwatch text-indigo-400 mr-1"></i><strong class="ex-time-display font-mono text-slate-200">${timeStr}</strong></span>
-                    <span><i class="fa-solid fa-fire text-orange-400 mr-1"></i><strong class="ex-cal-display text-orange-400">${item.caloriesBurned} kcal</strong> (${item.burnRate}/m)</span>
-                    ${item.steps > 0 ? `<span><i class="fa-solid fa-shoe-prints text-emerald-400 mr-1"></i>${item.steps} steps</span>` : ''}
+                    <span><i class="fa-solid fa-fire text-orange-400 mr-1"></i><strong class="ex-cal-display text-orange-400">${escapeHTML(item.caloriesBurned)} kcal</strong> (${escapeHTML(item.burnRate)}/m)</span>
+                    ${item.steps > 0 ? `<span><i class="fa-solid fa-shoe-prints text-emerald-400 mr-1"></i>${escapeHTML(item.steps)} steps</span>` : ''}
                   </div>
                 </div>
 
                 <div class="flex items-center space-x-2 w-full md:w-auto justify-end">
-                  <button onclick="toggleExerciseTimer(${item.id})" class="ex-toggle-btn px-3 py-1.5 ${item.isRunning ? 'bg-amber-600 hover:bg-amber-500' : 'bg-emerald-600 hover:bg-emerald-500'} text-white rounded-lg text-xs font-semibold flex items-center space-x-1 transition">
+                  <button data-exercise-action="toggle" data-exercise-id="${escapeHTML(item.id)}" class="ex-toggle-btn px-3 py-1.5 ${item.isRunning ? 'bg-amber-600 hover:bg-amber-500' : 'bg-emerald-600 hover:bg-emerald-500'} text-white rounded-lg text-xs font-semibold flex items-center space-x-1 transition">
                     <i class="fa-solid ${item.isRunning ? 'fa-pause' : 'fa-play'}"></i><span>${item.isRunning ? 'Pause' : 'Start'}</span>
                   </button>
-                  <button onclick="resetExerciseTimer(${item.id})" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs transition" title="Reset Timer">
+                  <button data-exercise-action="reset" data-exercise-id="${escapeHTML(item.id)}" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs transition" title="Reset Timer">
                     <i class="fa-solid fa-rotate-right"></i>
                   </button>
-                  <button onclick="removeExerciseItem(${item.id})" class="text-slate-500 hover:text-rose-400 transition p-1.5" title="Remove">
+                  <button data-exercise-action="remove" data-exercise-id="${escapeHTML(item.id)}" class="text-slate-500 hover:text-rose-400 transition p-1.5" title="Remove">
                     <i class="fa-solid fa-trash-can"></i>
                   </button>
                 </div>
@@ -823,16 +864,16 @@
                 <div class="flex items-center space-x-4">
                   <div class="flex items-center space-x-2 bg-slate-800 rounded-lg px-2 py-1 border border-slate-700">
                     <span class="text-slate-400">Sets:</span>
-                    <button onclick="adjustSets(${item.id}, -1)" class="w-5 h-5 bg-slate-700 rounded text-xs hover:bg-slate-600 font-bold">-</button>
-                    <span class="font-bold w-4 text-center">${item.sets}</span>
-                    <button onclick="adjustSets(${item.id}, 1)" class="w-5 h-5 bg-slate-700 rounded text-xs hover:bg-slate-600 font-bold">+</button>
+                    <button data-exercise-action="sets" data-exercise-id="${escapeHTML(item.id)}" data-delta="-1" class="w-5 h-5 bg-slate-700 rounded text-xs hover:bg-slate-600 font-bold">-</button>
+                    <span class="font-bold w-4 text-center">${escapeHTML(item.sets)}</span>
+                    <button data-exercise-action="sets" data-exercise-id="${escapeHTML(item.id)}" data-delta="1" class="w-5 h-5 bg-slate-700 rounded text-xs hover:bg-slate-600 font-bold">+</button>
                   </div>
 
                   <div class="flex items-center space-x-2 bg-slate-800 rounded-lg px-2 py-1 border border-slate-700">
                     <span class="text-slate-400">Reps:</span>
-                    <button onclick="adjustReps(${item.id}, -1)" class="w-5 h-5 bg-slate-700 rounded text-xs hover:bg-slate-600 font-bold">-</button>
-                    <span class="font-bold w-5 text-center">${item.reps}</span>
-                    <button onclick="adjustReps(${item.id}, 1)" class="w-5 h-5 bg-slate-700 rounded text-xs hover:bg-slate-600 font-bold">+</button>
+                    <button data-exercise-action="reps" data-exercise-id="${escapeHTML(item.id)}" data-delta="-1" class="w-5 h-5 bg-slate-700 rounded text-xs hover:bg-slate-600 font-bold">-</button>
+                    <span class="font-bold w-5 text-center">${escapeHTML(item.reps)}</span>
+                    <button data-exercise-action="reps" data-exercise-id="${escapeHTML(item.id)}" data-delta="1" class="w-5 h-5 bg-slate-700 rounded text-xs hover:bg-slate-600 font-bold">+</button>
                   </div>
                 </div>
               </div>
@@ -984,7 +1025,7 @@
 
     async function deleteLogEntry(id) {
       if (confirm("Are you sure you want to delete this workout log?")) {
-        savedLogs = savedLogs.filter(log => log.id !== id);
+        savedLogs = savedLogs.filter(log => String(log.id) !== String(id));
         await persistDataToFile();
         renderHistoryLogs();
         updateDashboardSummary();
@@ -993,11 +1034,21 @@
 
     function renderHistoryLogs() {
       const container = document.getElementById('history-logs-container');
+      if (!container.dataset.deleteHandlerAttached) {
+        container.addEventListener('click', event => {
+          const button = event.target.closest('[data-delete-log]');
+          if (button && container.contains(button)) deleteLogEntry(button.dataset.logId);
+        });
+        container.dataset.deleteHandlerAttached = 'true';
+      }
       const searchTerm = (document.getElementById('history-search')?.value || '').toLowerCase();
 
       const filtered = savedLogs.filter(log => {
-        const dateMatch = log.dateFormatted.toLowerCase().includes(searchTerm);
-        const exMatch = log.exercises.some(e => e.name.toLowerCase().includes(searchTerm) || e.type.toLowerCase().includes(searchTerm));
+        const dateMatch = String(log.dateFormatted ?? '').toLowerCase().includes(searchTerm);
+        const exMatch = log.exercises.some(e =>
+          String(e?.name ?? '').toLowerCase().includes(searchTerm) ||
+          String(e?.type ?? '').toLowerCase().includes(searchTerm)
+        );
         return dateMatch || exMatch;
       });
 
@@ -1010,36 +1061,38 @@
         return;
       }
 
-      const groupedByDate = {};
+      const groupedByDate = new Map();
       filtered.forEach(log => {
-        if (!groupedByDate[log.dateFormatted]) {
-          groupedByDate[log.dateFormatted] = {
+        const dateFormatted = String(log.dateFormatted ?? '');
+        if (!groupedByDate.has(dateFormatted)) {
+          groupedByDate.set(dateFormatted, {
             logs: [],
             dailyCalories: 0,
             dailySteps: 0
-          };
+          });
         }
-        groupedByDate[log.dateFormatted].logs.push(log);
-        groupedByDate[log.dateFormatted].dailyCalories += log.totalCalories;
-        groupedByDate[log.dateFormatted].dailySteps += log.totalSteps;
+        const group = groupedByDate.get(dateFormatted);
+        group.logs.push(log);
+        group.dailyCalories += log.totalCalories;
+        group.dailySteps += log.totalSteps;
       });
 
-      container.innerHTML = Object.entries(groupedByDate).map(([dateStr, group]) => `
+      container.innerHTML = Array.from(groupedByDate.entries()).map(([dateStr, group]) => `
         <div class="space-y-3">
           <div class="bg-gradient-to-r from-slate-800 to-indigo-950/60 border border-indigo-500/30 rounded-2xl p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-2 shadow-md">
             <div class="flex items-center space-x-3">
               <div class="p-2.5 bg-indigo-600/20 rounded-xl text-indigo-400">
                 <i class="fa-solid fa-calendar-day text-base"></i>
               </div>
-              <h3 class="font-bold text-slate-100 text-base md:text-lg">${dateStr}</h3>
+              <h3 class="font-bold text-slate-100 text-base md:text-lg">${escapeHTML(dateStr)}</h3>
             </div>
             <div class="flex items-center space-x-4">
               <span class="text-xs px-3 py-1 bg-orange-500/10 border border-orange-500/20 text-orange-400 rounded-full font-bold">
-                <i class="fa-solid fa-fire mr-1"></i> ${group.dailyCalories} kcal Total
+                <i class="fa-solid fa-fire mr-1"></i> ${escapeHTML(group.dailyCalories)} kcal Total
               </span>
               ${group.dailySteps > 0 ? `
                 <span class="text-xs px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-full font-bold">
-                  <i class="fa-solid fa-shoe-prints mr-1"></i> ${group.dailySteps.toLocaleString()} steps Total
+                  <i class="fa-solid fa-shoe-prints mr-1"></i> ${escapeHTML(Number(group.dailySteps).toLocaleString())} steps Total
                 </span>
               ` : ''}
             </div>
@@ -1049,10 +1102,10 @@
             ${group.logs.map(log => `
               <div class="bg-slate-800 rounded-2xl p-4 border border-slate-700/80 space-y-3">
                 <div class="flex justify-between items-center border-b border-slate-700/60 pb-2">
-                  <span class="text-xs font-semibold text-indigo-300">Logged at ${log.timeFormatted}</span>
+                  <span class="text-xs font-semibold text-indigo-300">Logged at ${escapeHTML(log.timeFormatted)}</span>
                   <div class="flex items-center space-x-3">
-                    <span class="text-xs font-bold text-orange-400">${log.totalCalories} kcal</span>
-                    <button onclick="deleteLogEntry(${log.id})" class="text-slate-500 hover:text-rose-400 p-1">
+                    <span class="text-xs font-bold text-orange-400">${escapeHTML(log.totalCalories)} kcal</span>
+                    <button data-delete-log data-log-id="${escapeHTML(log.id)}" class="text-slate-500 hover:text-rose-400 p-1">
                       <i class="fa-solid fa-trash"></i>
                     </button>
                   </div>
@@ -1062,12 +1115,12 @@
                   ${log.exercises.map(ex => `
                     <div class="bg-slate-900 p-3 rounded-xl border border-slate-700/60 text-xs space-y-1">
                       <div class="flex justify-between font-semibold text-slate-200">
-                        <span>${ex.name}</span>
-                        <span class="text-indigo-400">${ex.sets} sets × ${ex.reps} reps</span>
+                        <span>${escapeHTML(ex?.name)}</span>
+                        <span class="text-indigo-400">${escapeHTML(ex?.sets)} sets × ${escapeHTML(ex?.reps)} reps</span>
                       </div>
                       <div class="flex justify-between text-slate-400">
-                        <span>Duration: ${ex.durationMins}m</span>
-                        <span>Burn: ${ex.caloriesBurned} kcal</span>
+                        <span>Duration: ${escapeHTML(ex?.durationMins)}m</span>
+                        <span>Burn: ${escapeHTML(ex?.caloriesBurned)} kcal</span>
                       </div>
                     </div>
                   `).join('')}
@@ -1101,7 +1154,7 @@
       reader.onload = async function(e) {
         try {
           const imported = JSON.parse(e.target.result);
-          if (Array.isArray(imported)) {
+          if (isValidWorkoutLogs(imported)) {
             savedLogs = imported;
             await persistDataToFile();
             renderHistoryLogs();

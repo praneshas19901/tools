@@ -811,6 +811,9 @@
         function createCardElement(item, prog, daysLeft) {
             const currentStatus = getEffectiveStatus(item, prog);
             const category = item.category || item.type || 'Certification';
+            const progressValue = Number.isFinite(Number(prog.progress))
+                ? Math.max(0, Math.min(100, Number(prog.progress)))
+                : 0;
 
             // Distinct theme classes for status (Card container tinting + Dropdown styling)
             let cardBgClass = "bg-slate-900/60 border-slate-800";
@@ -853,7 +856,7 @@
 
                         <!-- Selectable Status Dropdown Badge -->
                         <div class="relative inline-flex items-center">
-                            <select onchange="updateItemStatus('${item.id}', this.value)" 
+                            <select data-cert-action="status" data-item-id="${escapeHTML(item.id)}"
                                 class="appearance-none font-bold text-xs px-2.5 py-1 pr-6 rounded-lg border focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-offset-slate-900 focus:ring-blue-500 cursor-pointer transition ${statusBadgeClass}">
                                 <option value="AUTO" ${(!prog.status || prog.status === 'AUTO') ? 'selected' : ''}>Auto (Calc)</option>
                                 <option value="UNDERWAY" ${prog.status === 'UNDERWAY' ? 'selected' : ''}>Underway</option>
@@ -871,7 +874,7 @@
                             <h3 class="text-lg font-bold text-white tracking-tight">${escapeHTML(item.name)}</h3>
                             <p class="text-xs text-slate-300 mt-0.5 font-medium">${escapeHTML(item.provider || 'Target Goal')}</p>
                         </div>
-                        <button onclick="deleteItem('${item.id}')" class="text-slate-500 hover:text-rose-400 p-1 transition" title="Delete Entry">
+                        <button data-cert-action="delete" data-item-id="${escapeHTML(item.id)}" class="text-slate-500 hover:text-rose-400 p-1 transition" title="Delete Entry">
                             <i class="fa-solid fa-trash-can text-xs"></i>
                         </button>
                     </div>
@@ -883,9 +886,9 @@
                             <span class="text-slate-400">Target Date:</span>
                         </div>
                         <input type="date" 
-                            value="${item.targetDate}" 
+                            value="${escapeHTML(item.targetDate)}"
                             onclick="this.showPicker && this.showPicker()"
-                            onchange="updateTargetDate('${item.id}', this.value)"
+                            data-cert-action="target-date" data-item-id="${escapeHTML(item.id)}"
                             class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500 font-sans cursor-pointer hover:border-slate-500">
                     </div>
                 </div>
@@ -894,28 +897,28 @@
                 <div class="space-y-2 pt-2 border-t border-slate-800/80">
                     <div class="flex items-center justify-between text-xs">
                         <span class="text-slate-400 font-medium">Completion Progress</span>
-                        <span class="font-extrabold ${progressTextColor}">${prog.progress}%</span>
+                        <span class="font-extrabold ${progressTextColor}">${progressValue}%</span>
                     </div>
 
                     <!-- Interactive Progress Bar & Slider -->
                     <div class="space-y-2">
                         <div class="w-full bg-slate-950/80 rounded-full h-2 overflow-hidden border border-slate-800">
-                            <div class="h-full ${progressGrad} transition-all duration-300" style="width: ${prog.progress}%"></div>
+                            <div class="h-full ${progressGrad} transition-all duration-300" style="width: ${progressValue}%"></div>
                         </div>
 
                         <div class="flex items-center gap-3">
-                            <input type="range" min="0" max="100" value="${prog.progress}" 
-                                oninput="updateProgress('${item.id}', this.value)" 
+                            <input type="range" min="0" max="100" value="${progressValue}"
+                                data-cert-action="progress" data-item-id="${escapeHTML(item.id)}"
                                 class="w-full accent-blue-500 h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer">
-                            <input type="number" min="0" max="100" value="${prog.progress}" 
-                                onchange="updateProgress('${item.id}', this.value)" 
+                            <input type="number" min="0" max="100" value="${progressValue}"
+                                data-cert-action="progress" data-item-id="${escapeHTML(item.id)}"
                                 class="w-14 bg-slate-900 border border-slate-700 text-center text-xs text-slate-200 rounded py-1 font-mono focus:outline-none focus:ring-1 focus:ring-blue-500">
                         </div>
                     </div>
 
                     <!-- Task Notes Action -->
                     <div class="pt-2 flex items-center justify-between">
-                        <button onclick="openNotesModal('${item.id}')" class="px-3 py-1.5 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 rounded-lg text-xs font-medium text-slate-300 flex items-center gap-2 transition w-full justify-center">
+                        <button data-cert-action="notes" data-item-id="${escapeHTML(item.id)}" class="px-3 py-1.5 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 rounded-lg text-xs font-medium text-slate-300 flex items-center gap-2 transition w-full justify-center">
                             <i class="fa-regular fa-comment-dots text-blue-400"></i>
                             <span>Notes & Journal (${notesCount})</span>
                         </button>
@@ -1097,7 +1100,7 @@
                 noteCard.innerHTML = `
                     <div class="flex items-center justify-between text-[11px] text-slate-400">
                         <span class="font-medium text-blue-400"><i class="fa-regular fa-clock mr-1"></i>${escapeHTML(note.timestamp || note.date || '')}</span>
-                        <button onclick="deleteNote('${id}', ${notes.length - 1 - index})" class="text-slate-600 hover:text-rose-400"><i class="fa-solid fa-xmark"></i></button>
+                        <button data-cert-action="delete-note" data-item-id="${escapeHTML(id)}" data-note-index="${notes.length - 1 - index}" class="text-slate-600 hover:text-rose-400"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                     <p class="text-xs text-slate-200 whitespace-pre-wrap">${escapeHTML(note.text)}</p>
                 `;
@@ -1209,11 +1212,40 @@
         }
 
         function escapeHTML(str) {
-            if (!str) return '';
-            return str.replace(/[&<>'"]/g, 
+            return String(str ?? '').replace(/[&<>'"]/g,
                 tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
             );
         }
+
+        document.addEventListener('click', event => {
+            const control = event.target.closest('[data-cert-action]');
+            if (!control) return;
+
+            const id = control.dataset.itemId;
+            if (control.dataset.certAction === 'delete') deleteItem(id);
+            if (control.dataset.certAction === 'notes') openNotesModal(id);
+            if (control.dataset.certAction === 'delete-note') {
+                deleteNote(id, Number(control.dataset.noteIndex));
+            }
+        });
+
+        document.addEventListener('change', event => {
+            const control = event.target.closest('[data-cert-action]');
+            if (!control) return;
+
+            if (control.dataset.certAction === 'status') updateItemStatus(control.dataset.itemId, control.value);
+            if (control.dataset.certAction === 'target-date') updateTargetDate(control.dataset.itemId, control.value);
+            if (control.dataset.certAction === 'progress' && control.type === 'number') {
+                updateProgress(control.dataset.itemId, control.value);
+            }
+        });
+
+        document.addEventListener('input', event => {
+            const control = event.target.closest('[data-cert-action="progress"]');
+            if (control && control.type === 'range') {
+                updateProgress(control.dataset.itemId, control.value);
+            }
+        });
 
         function openModal(modalId) {
             document.getElementById(modalId).classList.remove('hidden');

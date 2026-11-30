@@ -687,6 +687,9 @@
 
       const delayClass = `swim-delay-${index % 5}`;
       const isMinimized = !!task.minimized;
+      const progress = Number.isFinite(Number(task.progress))
+        ? Math.min(100, Math.max(0, Number(task.progress)))
+        : 0;
 
       card.className = `task-card swim-card ${delayClass} bg-white border-l-4 ${config.border} border-y border-r border-slate-200/90 hover:-translate-y-1 rounded-2xl ${isMinimized ? 'p-2.5' : 'p-4'} shadow-sm hover:shadow-md transition-all cursor-grab active:cursor-grabbing group relative ${config.glowClass}`;
       card.draggable = true;
@@ -705,7 +708,7 @@
         deadlineBadge = `
           <div class="flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-lg border ${colorClass} shrink-0">
             <i data-lucide="calendar" class="w-3 h-3"></i>
-            <span>${task.deadline}</span>
+            <span>${escapeHTML(task.deadline)}</span>
           </div>
         `;
       }
@@ -717,19 +720,19 @@
         { key: 'deprioritized', label: 'Lane 4' }
       ]
       .filter(l => l.key !== task.lane)
-      .map(l => `<button onclick="quickMoveTask('${task.id}', '${l.key}')" class="hover:bg-slate-100 px-2 py-1 rounded-lg text-left text-[11px] text-slate-700 font-medium transition-colors w-full flex items-center justify-between">→ ${l.label}</button>`)
+      .map(l => `<button data-task-action="move" data-task-id="${escapeHTML(task.id)}" data-target-lane="${l.key}" class="hover:bg-slate-100 px-2 py-1 rounded-lg text-left text-[11px] text-slate-700 font-medium transition-colors w-full flex items-center justify-between">→ ${l.label}</button>`)
       .join('');
 
       if (isMinimized) {
         card.innerHTML = `
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0 flex-1">
-              <input type="checkbox" onchange="toggleTaskCompletion('${task.id}', this.checked)" title="Mark completed" class="w-3.5 h-3.5 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 cursor-pointer shrink-0">
+              <input type="checkbox" data-task-action="complete" data-task-id="${escapeHTML(task.id)}" title="Mark completed" class="w-3.5 h-3.5 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 cursor-pointer shrink-0">
               <h3 class="font-semibold text-slate-800 text-xs truncate flex-1" title="${escapeHTML(task.title)}">${escapeHTML(task.title)}</h3>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               ${deadlineBadge}
-              <button onclick="toggleMinimizeTask('${task.id}')" class="p-1 hover:bg-slate-100 text-slate-400 hover:text-slate-700 rounded-lg transition-colors" title="Expand Task">
+              <button data-task-action="minimize" data-task-id="${escapeHTML(task.id)}" class="p-1 hover:bg-slate-100 text-slate-400 hover:text-slate-700 rounded-lg transition-colors" title="Expand Task">
                 <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
               </button>
             </div>
@@ -739,17 +742,17 @@
         card.innerHTML = `
           <div class="flex items-start justify-between gap-2 mb-1.5">
             <div class="flex items-start gap-2.5 flex-1 min-w-0">
-              <input type="checkbox" onchange="toggleTaskCompletion('${task.id}', this.checked)" title="Mark completed" class="mt-0.5 w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 cursor-pointer shrink-0">
+              <input type="checkbox" data-task-action="complete" data-task-id="${escapeHTML(task.id)}" title="Mark completed" class="mt-0.5 w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 cursor-pointer shrink-0">
               <h3 class="font-bold text-slate-800 text-sm leading-snug break-words flex-1">${escapeHTML(task.title)}</h3>
             </div>
             <div class="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-0.5 shrink-0">
-              <button onclick="toggleMinimizeTask('${task.id}')" class="p-1 hover:bg-slate-100 text-slate-400 hover:text-slate-700 rounded-lg transition-colors" title="Minimize Task">
+              <button data-task-action="minimize" data-task-id="${escapeHTML(task.id)}" class="p-1 hover:bg-slate-100 text-slate-400 hover:text-slate-700 rounded-lg transition-colors" title="Minimize Task">
                 <i data-lucide="minimize-2" class="w-3.5 h-3.5"></i>
               </button>
-              <button onclick="openTaskModal('${task.lane}', '${task.id}')" class="p-1 hover:bg-slate-100 text-slate-400 hover:text-sky-600 rounded-lg transition-colors" title="Edit Task">
+              <button data-task-action="edit" data-task-id="${escapeHTML(task.id)}" data-task-lane="${escapeHTML(task.lane)}" class="p-1 hover:bg-slate-100 text-slate-400 hover:text-sky-600 rounded-lg transition-colors" title="Edit Task">
                 <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
               </button>
-              <button onclick="deleteTask('${task.id}')" class="p-1 hover:bg-slate-100 text-slate-400 hover:text-red-600 rounded-lg transition-colors" title="Delete Task">
+              <button data-task-action="delete" data-task-id="${escapeHTML(task.id)}" class="p-1 hover:bg-slate-100 text-slate-400 hover:text-red-600 rounded-lg transition-colors" title="Delete Task">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
             </div>
@@ -760,10 +763,10 @@
           <div class="mb-3 space-y-1 pl-6">
             <div class="flex justify-between items-center text-[11px]">
               <span class="text-slate-400 font-medium">Progress</span>
-              <span class="font-bold text-slate-700">${task.progress}%</span>
+              <span class="font-bold text-slate-700">${progress}%</span>
             </div>
             <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-              <div class="h-full ${config.progressFill} transition-all duration-300 rounded-full" style="width: ${task.progress}%"></div>
+              <div class="h-full ${config.progressFill} transition-all duration-300 rounded-full" style="width: ${progress}%"></div>
             </div>
           </div>
 
@@ -771,21 +774,21 @@
             <div class="flex items-center gap-1">
               ${deadlineBadge}
               <div class="flex items-center gap-0.5 ml-1">
-                <button onclick="reorderTaskItem('${task.id}', -1)" class="p-1 hover:bg-slate-100 text-slate-400 hover:text-slate-700 rounded transition-colors" title="Move Up">
+                <button data-task-action="reorder" data-task-id="${escapeHTML(task.id)}" data-direction="-1" class="p-1 hover:bg-slate-100 text-slate-400 hover:text-slate-700 rounded transition-colors" title="Move Up">
                   <i data-lucide="arrow-up" class="w-3 h-3"></i>
                 </button>
-                <button onclick="reorderTaskItem('${task.id}', 1)" class="p-1 hover:bg-slate-100 text-slate-400 hover:text-slate-700 rounded transition-colors" title="Move Down">
+                <button data-task-action="reorder" data-task-id="${escapeHTML(task.id)}" data-direction="1" class="p-1 hover:bg-slate-100 text-slate-400 hover:text-slate-700 rounded transition-colors" title="Move Down">
                   <i data-lucide="arrow-down" class="w-3 h-3"></i>
                 </button>
               </div>
             </div>
 
             <div class="relative move-menu-container">
-              <button onclick="toggleMoveMenu(event, '${task.id}')" class="text-[11px] text-slate-500 hover:text-slate-800 flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors font-medium border border-slate-200/80 shadow-2xs">
+              <button data-task-action="toggle-move" data-task-id="${escapeHTML(task.id)}" class="text-[11px] text-slate-500 hover:text-slate-800 flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors font-medium border border-slate-200/80 shadow-2xs">
                 <span>Move</span>
                 <i data-lucide="chevron-down" class="w-3 h-3"></i>
               </button>
-              <div class="move-menu absolute right-0 bottom-full pb-1 z-20 min-w-[120px]" id="move-menu-${task.id}">
+              <div class="move-menu absolute right-0 bottom-full pb-1 z-20 min-w-[120px]" id="move-menu-${escapeHTML(task.id)}">
                 <div class="bg-white border border-slate-200 rounded-xl p-1.5 shadow-xl space-y-0.5">
                   ${moveButtons}
                 </div>
@@ -1101,11 +1104,11 @@
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <button onclick="restoreTask('${task.id}')" class="px-2.5 py-1 bg-white hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition-all flex items-center gap-1">
+              <button data-task-action="restore" data-task-id="${escapeHTML(task.id)}" class="px-2.5 py-1 bg-white hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition-all flex items-center gap-1">
                 <i data-lucide="rotate-ccw" class="w-3 h-3 text-sky-600"></i>
                 <span>Restore</span>
               </button>
-              <button onclick="deleteTask('${task.id}'); openHistoryModal();" class="p-1 text-slate-400 hover:text-red-600 rounded-lg hover:bg-white transition-colors" title="Delete permanently">
+              <button data-task-action="delete-history" data-task-id="${escapeHTML(task.id)}" class="p-1 text-slate-400 hover:text-red-600 rounded-lg hover:bg-white transition-colors" title="Delete permanently">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
             </div>
@@ -1148,6 +1151,49 @@
         }[match];
       });
     }
+
+    document.addEventListener('click', event => {
+      const control = event.target.closest('[data-task-action]');
+      if (!control) return;
+
+      const taskId = control.dataset.taskId;
+      switch (control.dataset.taskAction) {
+        case 'move':
+          quickMoveTask(taskId, control.dataset.targetLane);
+          break;
+        case 'minimize':
+          toggleMinimizeTask(taskId);
+          break;
+        case 'edit': {
+          const lane = ['high', 'medium', 'low', 'deprioritized'].includes(control.dataset.taskLane)
+            ? control.dataset.taskLane
+            : 'high';
+          openTaskModal(lane, taskId);
+          break;
+        }
+        case 'delete':
+          deleteTask(taskId);
+          break;
+        case 'reorder':
+          reorderTaskItem(taskId, Number(control.dataset.direction));
+          break;
+        case 'toggle-move':
+          toggleMoveMenu(event, taskId);
+          break;
+        case 'restore':
+          restoreTask(taskId);
+          break;
+        case 'delete-history':
+          deleteTask(taskId);
+          openHistoryModal();
+          break;
+      }
+    });
+
+    document.addEventListener('change', event => {
+      const control = event.target.closest('[data-task-action="complete"]');
+      if (control) toggleTaskCompletion(control.dataset.taskId, control.checked);
+    });
   </script>
 </body>
 </html>
