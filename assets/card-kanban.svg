@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="1200" height="500" role="img" aria-label="Kanban Lanes and Workflows">
+  <defs>
+    <linearGradient id="kbBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="50%" stop-color="#312e81"/>
+      <stop offset="100%" stop-color="#78350f"/>
+    </linearGradient>
+    <radialGradient id="kbGlow" cx="0.7" cy="0.35" r="0.6">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="500" fill="url(#kbBg)"/>
+  <rect width="1200" height="500" fill="url(#kbGlow)"/>
+  <g transform="translate(150, 58)">
+    <rect x="0" y="0" width="275" height="384" rx="22" fill="#0f172a" fill-opacity="0.76" stroke="#f87171" stroke-opacity="0.45" stroke-width="2"/>
+    <rect x="24" y="26" width="110" height="14" rx="7" fill="#ef4444"/>
+    <rect x="24" y="64" width="227" height="72" rx="14" fill="#1e293b" stroke="#ef4444" stroke-opacity="0.4"/>
+    <rect x="40" y="82" width="130" height="10" rx="5" fill="#f8fafc" fill-opacity="0.8"/>
+    <rect x="40" y="102" width="175" height="8" rx="4" fill="#94a3b8" fill-opacity="0.5"/>
+    <rect x="24" y="152" width="227" height="72" rx="14" fill="#1e293b" stroke="#ef4444" stroke-opacity="0.3"/>
+    <rect x="40" y="170" width="150" height="10" rx="5" fill="#f8fafc" fill-opacity="0.75"/>
+    <rect x="40" y="190" width="110" height="8" rx="4" fill="#94a3b8" fill-opacity="0.45"/>
+    <rect x="24" y="240" width="227" height="72" rx="14" fill="#1e293b" stroke="#ef4444" stroke-opacity="0.25"/>
+    <rect x="40" y="258" width="120" height="10" rx="5" fill="#f8fafc" fill-opacity="0.7"/>
+  </g>
+  <g transform="translate(462, 58)">
+    <rect x="0" y="0" width="275" height="384" rx="22" fill="#0f172a" fill-opacity="0.76" stroke="#fbbf24" stroke-opacity="0.5" stroke-width="2"/>
+    <rect x="24" y="26" width="125" height="14" rx="7" fill="#f59e0b"/>
+    <rect x="24" y="64" width="227" height="86" rx="14" fill="#1e293b" stroke="#f59e0b" stroke-opacity="0.5"/>
+    <rect x="40" y="84" width="145" height="10" rx="5" fill="#fef3c7"/>
+    <rect x="40" y="104" width="180" height="8" rx="4" fill="#94a3b8" fill-opacity="0.5"/>
+    <rect x="40" y="122" width="70" height="12" rx="6" fill="#f59e0b" fill-opacity="0.65"/>
+    <rect x="24" y="168" width="227" height="72" rx="14" fill="#1e293b" stroke="#f59e0b" stroke-opacity="0.35"/>
+    <rect x="40" y="186" width="125" height="10" rx="5" fill="#f8fafc" fill-opacity="0.75"/>
+    <rect x="40" y="206" width="160" height="8" rx="4" fill="#94a3b8" fill-opacity="0.45"/>
+  </g>
+  <g transform="translate(774, 58)">
+    <rect x="0" y="0" width="275" height="384" rx="22" fill="#0f172a" fill-opacity="0.76" stroke="#34d399" stroke-opacity="0.45" stroke-width="2"/>
+    <rect x="24" y="26" width="100" height="14" rx="7" fill="#10b981"/>
+    <rect x="24" y="64" width="227" height="72" rx="14" fill="#1e293b" stroke="#10b981" stroke-opacity="0.45"/>
+    <rect x="40" y="82" width="140" height="10" rx="5" fill="#d1fae5"/>
+    <rect x="40" y="102" width="165" height="8" rx="4" fill="#94a3b8" fill-opacity="0.5"/>
+    <rect x="24" y="152" width="227" height="72" rx="14" fill="#1e293b" stroke="#10b981" stroke-opacity="0.35"/>
+    <rect x="40" y="170" width="115" height="10" rx="5" fill="#d1fae5" fill-opacity="0.8"/>
+    <rect x="40" y="190" width="150" height="8" rx="4" fill="#94a3b8" fill-opacity="0.45"/>
+  </g>
+</svg>

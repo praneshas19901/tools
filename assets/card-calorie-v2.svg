@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="600" height="300" role="img" aria-label="Calorie Tracker v2">
+  <defs>
+    <linearGradient id="cal2Bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#064e3b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="300" fill="url(#cal2Bg)"/>
+  <circle cx="185" cy="150" r="82" fill="none" stroke="#065f46" stroke-width="24"/>
+  <circle cx="185" cy="150" r="82" fill="none" stroke="#10b981" stroke-width="24" stroke-dasharray="280 515" stroke-linecap="round" transform="rotate(-90 185 150)"/>
+  <circle cx="185" cy="150" r="82" fill="none" stroke="#38bdf8" stroke-width="24" stroke-dasharray="120 515" stroke-dashoffset="-295" stroke-linecap="round" transform="rotate(-90 185 150)"/>
+  <circle cx="185" cy="150" r="82" fill="none" stroke="#fbbf24" stroke-width="24" stroke-dasharray="70 515" stroke-dashoffset="-430" stroke-linecap="round" transform="rotate(-90 185 150)"/>
+  <rect x="315" y="74" width="215" height="152" rx="18" fill="#0f172a" fill-opacity="0.65" stroke="#34d399" stroke-opacity="0.35"/>
+  <rect x="340" y="102" width="165" height="14" rx="7" fill="#1e293b"/>
+  <rect x="340" y="102" width="128" height="14" rx="7" fill="#10b981"/>
+  <rect x="340" y="142" width="165" height="14" rx="7" fill="#1e293b"/>
+  <rect x="340" y="142" width="102" height="14" rx="7" fill="#38bdf8"/>
+  <rect x="340" y="182" width="165" height="14" rx="7" fill="#1e293b"/>
+  <rect x="340" y="182" width="84" height="14" rx="7" fill="#fbbf24"/>
+</svg>

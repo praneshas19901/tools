@@ -1,66 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Tools Portal</title>
-  
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-    }
-  </script>
-  
-  <!-- FontAwesome Icons CDN -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-  <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
+  <!-- Local Styles & Fonts -->
+  <link rel="stylesheet" href="assets/inter.css">
+  <link rel="stylesheet" href="assets/index.css">
 
-    .bg-grid {
-      background-size: 30px 30px;
-      background-image: 
-        linear-gradient(to right, rgba(226, 232, 240, 0.4) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(226, 232, 240, 0.4) 1px, transparent 1px);
-    }
-    .dark .bg-grid {
-      background-image: 
-        linear-gradient(to right, rgba(30, 41, 59, 0.4) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(30, 41, 59, 0.4) 1px, transparent 1px);
-    }
-
-    .app-card {
-      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .app-card:hover {
-      transform: translateY(-6px);
-    }
-
-    .carousel-slide {
-      display: none;
-      transition: opacity 0.5s ease-in-out;
-    }
-    .carousel-slide.active {
-      display: block;
-    }
-
-    ::-webkit-scrollbar {
-      width: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #f1f5f9;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 4px;
-    }
-  </style>
+  <!-- Local Tailwind CSS & FontAwesome -->
+  <script src="assets/tailwind.js"></script>
+  <script src="assets/tailwind-config.js"></script>
+  <script src="assets/fontawesome.js" defer></script>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col bg-grid antialiased transition-colors duration-200">
 
@@ -87,7 +42,7 @@
             Online Hub
           </span>
 
-          <button onclick="toggleDarkMode()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors" title="Toggle Theme">
+          <button type="button" id="theme-toggle" aria-pressed="false" aria-label="Toggle Theme" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors" title="Toggle Theme">
             <i class="fa-solid fa-moon dark:hidden text-sm"></i>
             <i class="fa-solid fa-sun hidden dark:inline text-sm text-amber-400"></i>
           </button>
@@ -112,13 +67,13 @@
       
       <!-- Slide 1: Welcome -->
       <div class="carousel-slide active relative px-6 sm:px-12 py-12 sm:py-16 text-center">
-        <div class="absolute inset-0 z-0 opacity-20 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=1200&auto=format&fit=crop');"></div>
+        <img src="assets/hero-hub.svg" alt="" aria-hidden="true" class="absolute inset-0 z-0 w-full h-full object-cover opacity-40 pointer-events-none select-none">
         <div class="relative z-10 max-w-3xl mx-auto">
           <span class="px-3 py-1 text-xs font-bold rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30 uppercase tracking-wider mb-4 inline-block">
             Personal Navigation Hub
           </span>
           <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
-            Interactive Web Utilities & Trackers
+            Interactive Web Utilities &amp; Trackers
           </h2>
           <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
             Record daily tasks, log caloric intake, manage priorities in kanban lanes, track project milestones, and monitor health vitals seamlessly.
@@ -128,13 +83,13 @@
 
       <!-- Slide 2: Task & Priority Management -->
       <div class="carousel-slide relative px-6 sm:px-12 py-12 sm:py-16 text-center">
-        <div class="absolute inset-0 z-0 opacity-20 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1200&auto=format&fit=crop');"></div>
+        <img src="assets/card-kanban.svg" alt="" aria-hidden="true" class="absolute inset-0 z-0 w-full h-full object-cover opacity-35 pointer-events-none select-none">
         <div class="relative z-10 max-w-3xl mx-auto">
           <span class="px-3 py-1 text-xs font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 uppercase tracking-wider mb-4 inline-block">
             Priority Management
           </span>
           <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
-            Kanban Lanes & Workflows
+            Kanban Lanes &amp; Workflows
           </h2>
           <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
             Organize complex task pipelines with visual priority lanes and task status boards built right into your browser.
@@ -144,10 +99,10 @@
 
       <!-- Slide 3: Fitness & Health Vitals -->
       <div class="carousel-slide relative px-6 sm:px-12 py-12 sm:py-16 text-center">
-        <div class="absolute inset-0 z-0 opacity-20 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1200&auto=format&fit=crop');"></div>
+        <img src="assets/card-fitness.svg" alt="" aria-hidden="true" class="absolute inset-0 z-0 w-full h-full object-cover opacity-35 pointer-events-none select-none">
         <div class="relative z-10 max-w-3xl mx-auto">
           <span class="px-3 py-1 text-xs font-bold rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/30 uppercase tracking-wider mb-4 inline-block">
-            Fitness & Vitals
+            Fitness &amp; Vitals
           </span>
           <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
             Comprehensive Physical Health
@@ -159,10 +114,10 @@
       </div>
 
       <!-- Carousel Navigation Buttons -->
-      <button onclick="prevSlide()" class="absolute left-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-slate-800/60 hover:bg-slate-700 text-white backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity">
+      <button type="button" id="prev-slide" aria-label="Previous slide" class="absolute left-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-slate-800/60 hover:bg-slate-700 text-white backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity">
         <i class="fa-solid fa-chevron-left text-sm"></i>
       </button>
-      <button onclick="nextSlide()" class="absolute right-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-slate-800/60 hover:bg-slate-700 text-white backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity">
+      <button type="button" id="next-slide" aria-label="Next slide" class="absolute right-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-slate-800/60 hover:bg-slate-700 text-white backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity">
         <i class="fa-solid fa-chevron-right text-sm"></i>
       </button>
     </div>
@@ -174,7 +129,7 @@
           <i class="fa-solid fa-shield-halved text-lg"></i>
         </div>
         <div>
-          <h4 class="text-sm font-bold text-slate-900 dark:text-white">100% Client-Side & Private</h4>
+          <h4 class="text-sm font-bold text-slate-900 dark:text-white">100% Client-Side &amp; Private</h4>
           <p class="text-xs text-slate-500 dark:text-slate-400">All application data stays inside your browser's local storage. Zero external server logging.</p>
         </div>
       </div>
@@ -188,13 +143,13 @@
       
       <!-- Category Filter Pills -->
       <div class="flex items-center flex-wrap gap-2 w-full md:w-auto">
-        <button onclick="filterCategory('all')" id="btn-all" class="cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white shadow-sm transition-all">All Apps</button>
-        <button onclick="filterCategory('productivity')" id="btn-productivity" class="cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">Productivity</button>
-        <button onclick="filterCategory('nutrition')" id="btn-nutrition" class="cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">Nutrition</button>
-        <button onclick="filterCategory('routine')" id="btn-routine" class="cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">Routines</button>
-        <button onclick="filterCategory('clinical')" id="btn-clinical" class="cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">Clinical</button>
-        <button onclick="filterCategory('fitness')" id="btn-fitness" class="cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">Fitness</button>
-        <button onclick="filterCategory('education')" id="btn-education" class="cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">Education</button>
+        <button type="button" data-filter="all" aria-pressed="true" id="btn-all" class="cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white shadow-sm transition-all">All Apps</button>
+        <button type="button" data-filter="productivity" aria-pressed="false" id="btn-productivity" class="cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">Productivity</button>
+        <button type="button" data-filter="nutrition" aria-pressed="false" id="btn-nutrition" class="cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">Nutrition</button>
+        <button type="button" data-filter="routine" aria-pressed="false" id="btn-routine" class="cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">Routines</button>
+        <button type="button" data-filter="clinical" aria-pressed="false" id="btn-clinical" class="cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">Clinical</button>
+        <button type="button" data-filter="fitness" aria-pressed="false" id="btn-fitness" class="cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">Fitness</button>
+        <button type="button" data-filter="education" aria-pressed="false" id="btn-education" class="cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">Education</button>
       </div>
 
       <!-- Search Bar -->
@@ -202,7 +157,7 @@
         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
           <i class="fa-solid fa-magnifying-glass text-xs"></i>
         </div>
-        <input type="text" id="search-input" onkeyup="filterCards()" placeholder="Search tools..." 
+        <input type="text" id="search-input" aria-label="Search tools" placeholder="Search tools..." autocomplete="off"
           class="w-full pl-9 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm transition-all">
       </div>
     </div>
@@ -213,7 +168,7 @@
       <!-- Progress Timers -->
       <a href="progress-timers.html" data-category="productivity" class="app-card card-item group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl hover:border-indigo-400 flex flex-col justify-between overflow-hidden">
         <div class="h-36 overflow-hidden relative bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-400 flex items-center justify-center">
-          <div class="absolute inset-0 opacity-20" style="background-image:radial-gradient(#fff 1px,transparent 1px);background-size:18px 18px"></div>
+          <div class="absolute inset-0 opacity-20 bg-dots-pattern"></div>
           <i class="fa-solid fa-stopwatch text-white text-6xl drop-shadow-lg"></i>
           <span class="absolute bottom-3 left-3 px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-white/20 text-white shadow">Productivity</span>
         </div>
@@ -231,7 +186,7 @@
       <!-- 7. Project Tracker -->
       <a href="project-tracker.html" data-category="productivity" class="app-card card-item group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl hover:border-blue-400 flex flex-col justify-between overflow-hidden">
         <div class="h-36 overflow-hidden relative">
-          <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=600&auto=format&fit=crop" alt="Project Tracker" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          <img src="assets/card-project.svg" alt="Project Tracker" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
           <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
           <span class="absolute bottom-3 left-3 px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-blue-500 text-white shadow">
             Productivity
@@ -260,7 +215,7 @@
       <!-- 6. Kanban Lane Task Tracker -->
       <a href="kanban-lane-task-tracker.html" data-category="productivity" class="app-card card-item group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl hover:border-amber-400 flex flex-col justify-between overflow-hidden">
         <div class="h-36 overflow-hidden relative">
-          <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=600&auto=format&fit=crop" alt="Kanban Task Tracker" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          <img src="assets/card-kanban.svg" alt="Kanban Task Tracker" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
           <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
           <span class="absolute bottom-3 left-3 px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-500 text-white shadow">
             Productivity
@@ -289,7 +244,7 @@
       <!-- 1. Calorie Tracker v2 -->
       <a href="calorietracker-v2.html" data-category="nutrition" class="app-card card-item group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl hover:border-emerald-300 flex flex-col justify-between overflow-hidden">
         <div class="h-36 overflow-hidden relative">
-          <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?q=80&w=600&auto=format&fit=crop" alt="Calorie Tracker v2" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          <img src="assets/card-calorie-v2.svg" alt="Calorie Tracker v2" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
           <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
           <span class="absolute bottom-3 left-3 px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500 text-white shadow">
             v2.0 Enhanced
@@ -318,7 +273,7 @@
       <!-- 2. Calorie Tracker Standard -->
       <a href="calorietracker.html" data-category="nutrition" class="app-card card-item group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl hover:border-amber-300 flex flex-col justify-between overflow-hidden">
         <div class="h-36 overflow-hidden relative">
-          <img src="https://images.unsplash.com/photo-1543353071-873f17a7a088?q=80&w=600&auto=format&fit=crop" alt="Calorie Tracker" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          <img src="assets/card-calorie.svg" alt="Calorie Tracker" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
           <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
           <span class="absolute bottom-3 left-3 px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-500 text-white shadow">
             Standard
@@ -347,7 +302,7 @@
       <!-- 3. Daily Tracker -->
       <a href="dailytracker.html" data-category="routine" class="app-card card-item group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl hover:border-indigo-300 flex flex-col justify-between overflow-hidden">
         <div class="h-36 overflow-hidden relative">
-          <img src="https://images.unsplash.com/photo-1506784983877-45594efa4cbe?q=80&w=600&auto=format&fit=crop" alt="Daily Tracker" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          <img src="assets/card-daily.svg" alt="Daily Tracker" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
           <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
           <span class="absolute bottom-3 left-3 px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-indigo-500 text-white shadow">
             Routines
@@ -376,7 +331,7 @@
       <!-- 4. Health Tracker -->
       <a href="healthtracker.html" data-category="clinical" class="app-card card-item group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl hover:border-blue-300 flex flex-col justify-between overflow-hidden">
         <div class="h-36 overflow-hidden relative">
-          <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=600&auto=format&fit=crop" alt="Health Tracker" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          <img src="assets/card-health.svg" alt="Health Tracker" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
           <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
           <span class="absolute bottom-3 left-3 px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-blue-500 text-white shadow">
             Clinical
@@ -405,7 +360,7 @@
       <!-- 5. Workout Tracker -->
       <a href="workout-tracker.html" data-category="fitness" class="app-card card-item group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl hover:border-purple-300 flex flex-col justify-between overflow-hidden">
         <div class="h-36 overflow-hidden relative">
-          <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=600&auto=format&fit=crop" alt="Workout Tracker" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          <img src="assets/card-fitness.svg" alt="Workout Tracker" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
           <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
           <span class="absolute bottom-3 left-3 px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-purple-500 text-white shadow">
             Fitness
@@ -434,7 +389,7 @@
       <!-- 6. Certifications Progress Tracker -->
       <a href="certifications_degrees_tracker.html" data-category="education" class="app-card card-item group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl hover:border-violet-300 flex flex-col justify-between overflow-hidden">
         <div class="h-36 overflow-hidden relative">
-          <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=600&auto=format&fit=crop" alt="Certifications Tracker" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          <img src="assets/card-education.svg" alt="Certifications Tracker" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
           <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
           <span class="absolute bottom-3 left-3 px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-violet-500 text-white shadow">
             Education
@@ -487,93 +442,6 @@
   </footer>
 
   <!-- Interactive Scripts -->
-  <script>
-    // Dark Mode Toggle Logic
-    function toggleDarkMode() {
-      document.documentElement.classList.toggle('dark');
-    }
-
-    // Carousel Logic
-    let currentSlide = 0;
-    const slides = document.querySelectorAll('.carousel-slide');
-
-    function showSlide(index) {
-      slides.forEach((slide, i) => {
-        slide.classList.toggle('active', i === index);
-      });
-    }
-
-    function nextSlide() {
-      currentSlide = (currentSlide + 1) % slides.length;
-      showSlide(currentSlide);
-    }
-
-    function prevSlide() {
-      currentSlide = (currentSlide - 1 + slides.length) % slides.length;
-      showSlide(currentSlide);
-    }
-
-    setInterval(nextSlide, 5000);
-
-    // Live Search Filter Logic
-    function filterCards() {
-      const input = document.getElementById('search-input').value.toLowerCase();
-      const cards = document.getElementsByClassName('card-item');
-      let visibleCount = 0;
-
-      for (let i = 0; i < cards.length; i++) {
-        const text = cards[i].innerText.toLowerCase();
-        if (text.includes(input)) {
-          cards[i].classList.remove('hidden');
-          visibleCount++;
-        } else {
-          cards[i].classList.add('hidden');
-        }
-      }
-
-      const noResults = document.getElementById('no-results');
-      if (visibleCount === 0) {
-        noResults.classList.remove('hidden');
-      } else {
-        noResults.classList.add('hidden');
-      }
-    }
-
-    // Category Filter Logic
-    function filterCategory(category) {
-      const buttons = document.getElementsByClassName('cat-btn');
-      for (let btn of buttons) {
-        btn.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
-        btn.classList.add('bg-white', 'dark:bg-slate-900', 'text-slate-600', 'dark:text-slate-300', 'border', 'border-slate-200', 'dark:border-slate-800');
-      }
-      const activeBtn = document.getElementById('btn-' + category);
-      if (activeBtn) {
-        activeBtn.classList.remove('bg-white', 'dark:bg-slate-900', 'text-slate-600', 'dark:text-slate-300', 'border', 'border-slate-200', 'dark:border-slate-800');
-        activeBtn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
-      }
-
-      const cards = document.getElementsByClassName('card-item');
-      let visibleCount = 0;
-
-      for (let card of cards) {
-        const cardCat = card.getAttribute('data-category');
-        if (category === 'all' || cardCat === category) {
-          card.classList.remove('hidden');
-          visibleCount++;
-        } else {
-          card.classList.add('hidden');
-        }
-      }
-
-      const noResults = document.getElementById('no-results');
-      if (visibleCount === 0) {
-        noResults.classList.remove('hidden');
-      } else {
-        noResults.classList.add('hidden');
-      }
-      
-      document.getElementById('search-input').value = '';
-    }
-  </script>
+  <script src="assets/index.js" defer></script>
 </body>
 </html>
