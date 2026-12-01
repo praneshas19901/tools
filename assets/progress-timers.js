@@ -14,6 +14,7 @@
   const form = document.getElementById('timerForm');
   const pendingCompletions = new Set();
   const alarms = new Map();
+  const tabFlashTimers = new Set();
   let db;
   let timers = [];
   let toastHandle;
@@ -186,10 +187,25 @@
     runPingRound(timer, alarm);
   }
 
+  function stopTabFlash() {
+    if (tabFlashHandle) {
+      clearInterval(tabFlashHandle);
+      tabFlashHandle = null;
+    }
+    document.title = baseTitle;
+    iconLink.href = baseIcon;
+  }
+
+  function clearTabFlash(id) {
+    tabFlashTimers.delete(id);
+    if (!tabFlashTimers.size) stopTabFlash();
+  }
+
   async function notifyCompletion(timer) {
     if (document.hidden) pendingCompletions.add(timer.id);
     else focusCompletedCard(timer.id);
     startAlarm(timer);
+    tabFlashTimers.add(timer.id);
     if (!tabFlashHandle) {
       let show = true;
       tabFlashHandle = setInterval(() => {
@@ -206,12 +222,8 @@
 
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
-      if (tabFlashHandle) {
-        clearInterval(tabFlashHandle);
-        tabFlashHandle = null;
-        document.title = baseTitle;
-        iconLink.href = baseIcon;
-      }
+      tabFlashTimers.clear();
+      stopTabFlash();
       pendingCompletions.forEach(focusCompletedCard);
       pendingCompletions.clear();
     }
@@ -282,6 +294,7 @@
         try {
           await remove(timer.id);
           clearAlarm(timer.id);
+          clearTabFlash(timer.id);
           timers = timers.filter(item => item.id !== timer.id);
           render();
         } catch { toast('Could not delete this timer.'); }
@@ -302,12 +315,14 @@
         break;
       case 'stop':
         clearAlarm(timer.id);
+        clearTabFlash(timer.id);
         timer.elapsed = elapsed(timer);
         timer.startedAt = null;
         timer.running = false;
         break;
       case 'reset':
         clearAlarm(timer.id);
+        clearTabFlash(timer.id);
         timer.elapsed = 0;
         timer.startedAt = null;
         timer.running = false;
