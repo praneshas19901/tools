@@ -99,8 +99,7 @@ Below is an overview of the tools currently available in this repository:
 | 🟢 | ⏱️ **Progress Timers** | `Productivity` | Run multiple independent progress timers with labels, target durations, start/pause/stop/reset controls, ten color choices, and drag-and-drop ordering. Timer settings and progress are saved in browser IndexedDB and persist across refreshes. |
 | 🟢 | 📋 **Project and Milestone Tracker with Gannt Chart view** | `Productivity` | Create projects with budgets, milestones and tasks and track progress in Gannt chart views. - Note: This requires your own neon DB or supabase DB connection - please provision your own. |
 | 🟢 | 📋 **Kanban Task Tracker** | `Productivity` | Priority lane management, visual task statuses, and workflow bottleneck tracking. |
-| 🟢 | 🥗 **Calorie Tracker v2 - DB Storage Based** | `Nutrition` | Advanced macro logging powered by Supabase RLS with interactive calorie goal visualizations. - Note: This requires your own neon DB or supabase DB connection - please provision your own.|
-| 🟢 | 🍎 **Calorie Tracker** *(Std)* | `Nutrition` | Streamlined offline caloric intake logger to quickly record food items and daily totals. |
+| 🟢 | 🥗 **Calorie Tracker** | `Nutrition` | Advanced macro logging powered by Supabase RLS with interactive calorie goal visualizations. - Note: This requires your own neon DB or supabase DB connection - please provision your own.|
 | 🟢 | 📅 **Daily Tracker** | `Routines` | Daily routine scheduling, task checklists, notes, and date-based completion history. |
 | 🟢 | 🩺 **Health Tracker** | `Clinical` | Monitor vital metrics (blood pressure, pulse rate, blood glucose) with clinical ranges. |
 | 🟢 | 🏋️ **Workout Tracker** | `Fitness` | Log strength sessions, set rep/weight targets, and track progressive overload. |
@@ -116,7 +115,7 @@ Below is an overview of the tools currently available in this repository:
 - **Styling**: Tailwind CSS (CDN-loaded in some tools; Daily Tracker uses local assets)
 - **UI Assets**: FontAwesome icon library (Daily Tracker loads it locally)
 - **Persistence**: Local JSON file through File system access API \ Browser `LocalStorage` and `IndexedDB` APIs (offline-first; Progress Timers uses IndexedDB)
-- **Database / Auth**: Supabase PostgreSQL with RLS / or Neon DB with RLS - Calorie Tracker v2  and Project and Milestone Tracker 
+- **Database / Auth**: Supabase PostgreSQL with RLS / or Neon DB with RLS - Calorie Tracker  and Project and Milestone Tracker 
 
 ---
 
@@ -145,9 +144,9 @@ For GitHub Pages, add them as Actions secrets and the workflow injects them into
 
 These variables configure Neon only. Supabase or another database requires an integration supported by the particular app; the Project Tracker's current cloud adapter is Neon, while Calorie Tracker V2 has its separate Supabase integration.
 
-## Calorie Tracker V2 App
+## Calorie Tracker
 
-Unlike the local-first applications, **Calorie Tracker v2** utilizes [Supabase](https://supabase.com/) for backend data synchronization across devices. Your data remains strictly privatized using **Row Level Security (RLS)**—ensuring only authenticated owners can access their records. If you use the Calorie Tracker v2 application on the demo site directly - signup has been disabled at supabase , so use your own supabase connection -    - Those trying to clone this app and managing it change the ENV_SUPABASE_URL in the app code to your specific supabase project URL . SUPABASE_ANON_KEY is optional - always use RLS with authenticated users only in RLS policies,   I use a GitHub workflow action to replace these variables with actual values for github pages deployment.
+Unlike the local-first applications, **Calorie Tracker** utilizes [Supabase](https://supabase.com/) for backend data synchronization across devices. Your data remains strictly privatized using **Row Level Security (RLS)**—ensuring only authenticated owners can access their records. If you use the Calorie Tracker application on the demo site directly - signup has been disabled at supabase , so use your own supabase connection. Those trying to clone this app and managing it change the ENV_SUPABASE_URL in the app code to your specific supabase project URL . SUPABASE_ANON_KEY is optional - always use RLS with authenticated users only in RLS policies,   I use a GitHub workflow action to replace these variables with actual values for github pages deployment.
 
 ## 🤝 Feedback, Feature Requests & Contact
 
