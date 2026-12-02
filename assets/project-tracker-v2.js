@@ -368,6 +368,8 @@
       render();
     } catch (err) {
       dataKey = null;
+      passField.value = '';
+      confirmField.value = '';
       message.textContent = vaultMode === 'unlock' ? 'Could not unlock the vault. Check the passphrase and try again.' : 'The encrypted vault could not be created. Check your connection and try again.';
     }
   }
