@@ -501,7 +501,9 @@
       cloudSession = null;
       cloudReady = false;
       syncingUserId = null;
-      document.getElementById('cloudSignInBtn').style.display = '';
+      const signInButton = document.getElementById('cloudSignInBtn');
+      signInButton.style.display = '';
+      signInButton.classList.add('needs-login');
       document.getElementById('cloudSignOutBtn').style.display = 'none';
       updateStatus('locked');
       return;
@@ -509,7 +511,9 @@
     if (cloudSession?.user?.id === session.user.id && (cloudReady || syncingUserId === session.user.id)) return;
     cloudSession = session;
     syncingUserId = session.user.id;
-    document.getElementById('cloudSignInBtn').style.display = 'none';
+    const signInButton = document.getElementById('cloudSignInBtn');
+    signInButton.style.display = 'none';
+    signInButton.classList.remove('needs-login');
     const signOut = document.getElementById('cloudSignOutBtn');
     signOut.textContent = `${session.user.email} · Sign out`;
     signOut.style.display = '';

@@ -97,7 +97,7 @@ Below is an overview of the tools currently available in this repository:
 | Status | Tool Name | Category | Key Capabilities |
 | :---: | :--- | :--- | :--- |
 | 🟢 | ⏱️ **Progress Timers** | `Productivity` | Run multiple independent progress timers with labels, target durations, start/pause/stop/reset controls, ten color choices, and drag-and-drop ordering. Timer settings and progress are saved in browser IndexedDB and persist across refreshes. |
-| 🟢 | 📋 **Project and Milestone Tracker with Gannt Chart view** | `Productivity` | Create projects with budgets, milestones and tasks and track progress in Gannt chart views. - Note: This requires your own neon DB or supabase DB connection - please provision your own. |
+| 🟢 | 📋 **Project Tracker V1 + V2** | `Productivity` | Plan projects, milestones and tasks with Gantt views. V2 adds browser-side end-to-end encryption and encrypted Neon sync; see the privacy notes below. |
 | 🟢 | 📋 **Kanban Task Tracker** | `Productivity` | Priority lane management, visual task statuses, and workflow bottleneck tracking. |
 | 🟢 | 🥗 **Calorie Tracker** | `Nutrition` | Advanced macro logging powered by Supabase RLS with interactive calorie goal visualizations. - Note: This requires your own neon DB or supabase DB connection - please provision your own.|
 | 🟢 | 📅 **Daily Tracker** | `Routines` | Daily routine scheduling, task checklists, notes, and date-based completion history. |
@@ -115,7 +115,7 @@ Below is an overview of the tools currently available in this repository:
 - **Styling**: Tailwind CSS (CDN-loaded in some tools; Daily Tracker uses local assets)
 - **UI Assets**: FontAwesome icon library (Daily Tracker loads it locally)
 - **Persistence**: Local JSON file through File system access API \ Browser `LocalStorage` and `IndexedDB` APIs (offline-first; Progress Timers uses IndexedDB)
-- **Database / Auth**: Supabase PostgreSQL with RLS / or Neon DB with RLS - Calorie Tracker  and Project and Milestone Tracker 
+| 🟢 | 📋 **Project Tracker V1 + V2** | `Productivity` | Plan projects, milestones and tasks with Gantt views. V2 adds browser-side end-to-end encryption and encrypted Neon sync; see the privacy notes below. |
 
 ---
 
@@ -127,23 +127,28 @@ Security Tightening - XSS and CSRF : Values loaded from the task and tracker JSO
 
 This is a static, client-side app with no backend endpoint, cookies, or network requests, so conventional server-side CSRF tokens do not apply. Folder access and file changes happen through the app after user interaction.
 
-## Project Tracker cloud sync
+## Project Tracker V1 and V2
 
-**[Open the live Project Tracker](https://praneshas19901.github.io/tools/project-tracker.html).** Its optional cloud sync uses Neon Auth with email/password sign-in and stores each account's workspace in a Neon PostgreSQL database. Neon is the source of truth for signed-in cloud users; each user's workspace is protected by database row-level security.
+The repository includes two Project Tracker versions:
 
-Sign-up is currently disabled in Neon Auth for the hosted demo. You cannot create a new cloud account there. Please use the live site only to explore the app, and do not save personal or sensitive project information to the demo's cloud database.
+- **[Open Project Tracker V2 — End-to-End Encrypted](https://praneshas19901.github.io/tools/project-tracker-v2.html)**
+- [Open the original Project Tracker V1](https://praneshas19901.github.io/tools/project-tracker.html)
 
-To use cloud sync, deploy your own copy and connect it to your own Neon project. Enable Neon Auth and the Data API, create the workspace table with [`db/project-workspaces.sql`](db/project-workspaces.sql), then configure these deployment values:
+### V2 data privacy
 
-| Variable | Value |
-| --- | --- |
-| `NEON_AUTH_URL` | The Auth URL from your Neon project/branch. |
-| `NEON_DATA_API_URL` | The Data API URL from your Neon project/branch. |
+V2 encrypts the complete project workspace in the browser before it is sent to Neon. It uses AES-256-GCM for workspace encryption and Argon2id to derive a key that wraps a random data-encryption key. The Neon database stores the encrypted workspace and wrapped key metadata, with row-level security scoped to the signed-in account. Under this design, database administrators do not have the passphrase or unwrapped key needed to decrypt workspace contents.
 
-For GitHub Pages, add them as Actions secrets and the workflow injects them into `project-tracker.html`. On Vercel or another host, configure the build/deployment process to replace the same HTML placeholders with your own URLs. These are public endpoint URLs, not database passwords or secret keys. See the [cloud sync setup guide](docs/project-tracker-cloud-sync.md) for details.
+Sign-in credentials and the encryption passphrase are separate. On first use, click **Cloud Sign in**, complete sign-in or sign-up if enabled by the Neon Auth configuration, then create an encryption passphrase of at least 14 characters with at least one punctuation mark or symbol. On later visits, sign in and unlock the vault with that passphrase. Tracker editing controls remain inactive until authentication and vault unlock are complete.
 
-These variables configure Neon only. Supabase or another database requires an integration supported by the particular app; the Project Tracker's current cloud adapter is Neon, while Calorie Tracker V2 has its separate Supabase integration.
+**Demo warning:** Use test/demo data only. Do not enter real or confidential information on the hosted demo. V2 has not been independently audited. Encryption does not protect against malicious or compromised JavaScript served by the site, XSS, hostile browser extensions, or compromised devices. Neon still sees account identity, ciphertext size, timestamps, and access patterns. Losing the encryption passphrase means the encrypted workspace cannot be recovered; V2 has no recovery flow.
 
+V2 supports JSON import and export through the browser File System Access API while the vault is unlocked. Imported projects are encrypted before cloud upload. Exported JSON is deliberately unencrypted and stored in the local file you select, outside the E2EE protection.
+
+### V2 setup
+
+For your own deployment, enable Neon Auth and the Neon Data API, then run [`db/project-workspaces-e2ee-v2.sql`](db/project-workspaces-e2ee-v2.sql) in the target database. Configure `NEON_AUTH_URL` and `NEON_DATA_API_URL` as GitHub Actions secrets; the deployment workflow injects them into both tracker pages. These are public endpoint URLs, not database credentials. See the [V2 setup and security notes](docs/project-tracker-e2ee-v2.md).
+
+Sign-up availability is controlled by Neon Auth. It may be disabled on the hosted demo; use your own Neon project if you need to create accounts. V1 remains available with its original non-E2EE workspace table and setup guide at [`docs/project-tracker-cloud-sync.md`](docs/project-tracker-cloud-sync.md), using [`db/project-workspaces.sql`](db/project-workspaces.sql).
 ## Calorie Tracker
 
 Unlike the local-first applications, **Calorie Tracker** utilizes [Supabase](https://supabase.com/) for backend data synchronization across devices. Your data remains strictly privatized using **Row Level Security (RLS)**—ensuring only authenticated owners can access their records. If you use the Calorie Tracker application on the demo site directly - signup has been disabled at supabase , so use your own supabase connection. Those trying to clone this app and managing it change the ENV_SUPABASE_URL in the app code to your specific supabase project URL . SUPABASE_ANON_KEY is optional - always use RLS with authenticated users only in RLS policies,   I use a GitHub workflow action to replace these variables with actual values for github pages deployment.

@@ -10,6 +10,11 @@
     <meta name="neon-data-api-url" content="__NEON_DATA_API_URL__">
     <title>Project &amp; Milestone Tracker V2 — Encrypted</title>
     <link rel="stylesheet" href="assets/project-tracker.css">
+    <style>
+        #cloudSignInBtn.needs-login { border: 2px solid #b45309; background: #fff7ed; color: #7c2d12; font-weight: 700; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22); }
+        @media (prefers-reduced-motion: no-preference) { #cloudSignInBtn.needs-login { animation: sign-in-attention 1.8s ease-in-out infinite; } }
+        @keyframes sign-in-attention { 50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.32); } }
+    </style>
 </head>
 <body>
 
@@ -30,7 +35,7 @@
             <!-- Universal Import / Export Buttons (Works on Android Brave, Chrome, iOS & Desktop) -->
             <button type="button" id="importJsonBtn" class="btn-secondary" title="Import a JSON project file">Import JSON</button>
             <button type="button" id="exportJsonBtn" class="btn-secondary" title="Export an unencrypted JSON project file">Export Plain JSON</button>
-            <button type="button" class="btn-secondary" id="cloudSignInBtn">Cloud Sign in</button>
+            <button type="button" class="btn-secondary needs-login" id="cloudSignInBtn">Cloud Sign in</button>
             <button type="button" class="btn-secondary" id="cloudSignOutBtn" style="display:none;"></button>
 
             <button type="button" class="btn-secondary" id="completedToggleBtn">🏆 Completed (0)</button>
@@ -201,6 +206,7 @@
                 <span>How to Use Project Tracker</span>
             </div>
             <div class="help-body">
+                <p><strong>First time here or signed out?</strong> Click the highlighted <strong>Cloud Sign in</strong> button at the top and complete sign-in or sign-up. Tracker editing buttons and data features stay disabled until you are authenticated and have created or unlocked your encryption vault.</p>
                 <h3>📱 Cross-Device Storage (Desktop + Android/Mobile)</h3>
                 <ul>
                     <li><strong>Encrypted cloud sync:</strong> Sign in with Neon Auth, then create or unlock this account’s separate encryption vault. The browser encrypts the workspace before sending it to the V2 Neon table.</li>
