@@ -276,6 +276,25 @@
     if (modal) modal.classList.add('active');
   }
 
+  function setupDemoWarning() {
+    const banner = document.getElementById('demoWarningBanner');
+    const hideButton = document.getElementById('hideDemoWarningBtn');
+    if (!banner || !hideButton) return;
+    try {
+      banner.hidden = localStorage.getItem('projectTrackerV2DemoWarningDismissed') === 'true';
+    } catch {
+      // If browser storage is unavailable, show the banner on each load.
+    }
+    hideButton.addEventListener('click', () => {
+      banner.hidden = true;
+      try {
+        localStorage.setItem('projectTrackerV2DemoWarningDismissed', 'true');
+      } catch {
+        // The current page still hides the warning if preferences cannot be saved.
+      }
+    });
+  }
+
   function openVaultModal(show) {
     const modal = document.getElementById('vaultModal');
     if (!modal) return;
@@ -1592,6 +1611,7 @@
   }
 
   async function initApp() {
+    setupDemoWarning();
     bindStaticListeners();
     if (!window.isSecureContext || !crypto.subtle || !crypto.getRandomValues) {
       updateStatus('cloud-error');

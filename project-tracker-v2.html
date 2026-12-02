@@ -13,8 +13,9 @@
 </head>
 <body>
 
-    <div class="e2ee-demo-warning" role="note" aria-label="Demo data and encryption warning" style="margin: 12px auto; padding: 14px 18px; max-width: 1400px; border: 2px solid #92400e; border-radius: 8px; background: #fef3c7; color: #451a03; font-size: 0.95rem; line-height: 1.5; font-weight: 600;">
-        <strong>Demo warning:</strong> This app connects to Neon DB for storage and supports signups and logins. Use test/demo data only—do not enter real or confidential information. Workspace contents are encrypted in your browser before storage; under this design, database administrators do not have the passphrase or key needed to decrypt them. This app uses an end-to-end encryption (E2EE) design, but it has not been independently audited and cannot protect against compromised app code, devices, or browser extensions.
+    <div id="demoWarningBanner" class="e2ee-demo-warning" role="note" aria-label="Demo data and encryption warning" style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:12px auto;padding:14px 18px;max-width:1400px;border:2px solid #92400e;border-radius:8px;background:#fef3c7;color:#451a03;font-size:0.95rem;line-height:1.5;font-weight:600;">
+        <span><strong>Demo warning:</strong> This app connects to Neon DB for storage and supports signups and logins. Use test/demo data only—do not enter real or confidential information. Workspace contents are encrypted in your browser before storage; under this design, database administrators do not have the passphrase or key needed to decrypt them. This app uses an end-to-end encryption (E2EE) design, but it has not been independently audited and cannot protect against compromised app code, devices, or browser extensions.</span>
+        <button type="button" id="hideDemoWarningBtn" aria-label="Hide demo warning" style="flex:0 0 auto;border:1px solid #92400e;border-radius:5px;background:#fff7ed;color:#451a03;padding:5px 9px;font:inherit;cursor:pointer;">Hide</button>
     </div>
 
     <div class="header">
