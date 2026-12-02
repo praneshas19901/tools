@@ -1,6 +1,5 @@
 # 🛠️ Web Utilities & Trackers Portal
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Platform](https://img.shields.io/badge/Platform-Web%20%7C%20HTML5-brightgreen.svg)](#-compatibility--recommended-hardware)
 [![Privacy](https://img.shields.io/badge/Data%20Privacy-100%25%20Local*-success.svg)](#-privacy--safety-first)
 [![License: Open Source & Free](https://img.shields.io/badge/License-Open%20Source%20%26%20Free-brightgreen.svg)](https://opensource.org/licenses)
@@ -113,7 +112,7 @@ Below is an overview of the tools currently available in this repository:
 
 - **Frontend Core**: Standard HTML5 & Modern ES6+ JavaScript
 - **Styling**: Tailwind CSS (CDN-loaded in some tools; Daily Tracker uses local assets)
-- **UI Assets**: FontAwesome icon library (Daily Tracker loads it locally)
+- **UI Assets**: FontAwesome icon library (Daily Tracker loads it locally). The bundled Inter fonts are copyright 2016 The Inter Project Authors and distributed under the [SIL Open Font License 1.1](assets/OFL.txt).
 - **Persistence**: Local JSON file through File system access API \ Browser `LocalStorage` and `IndexedDB` APIs (offline-first; Progress Timers uses IndexedDB)
 | 🟢 | 📋 **Project Tracker V1 + V2** | `Productivity` | Plan projects, milestones and tasks with Gantt views. V2 adds browser-side end-to-end encryption and encrypted Neon sync; see the privacy notes below. |
 
