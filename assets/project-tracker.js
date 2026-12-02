@@ -28,6 +28,10 @@
   const HANDLE_KEY = 'currentFileHandle';
   const DATA_KEY = 'projectsData';
 
+  function cloudBaselineKey(userId) {
+    return `cloudProjectsBaseline:${userId}`;
+  }
+
   function safeText(value) {
     if (typeof value === 'string') return value;
     if (typeof value === 'number' && Number.isFinite(value)) return String(value);
@@ -166,6 +170,42 @@
     }
   }
 
+  async function saveCloudBaseline(userId, data) {
+    try {
+      const db = await openDB();
+      const tx = db.transaction(STORE_DATA, 'readwrite');
+      tx.objectStore(STORE_DATA).put(data, cloudBaselineKey(userId));
+      return new Promise((resolve) => {
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    } catch (err) {
+      console.warn('Neon sync baseline save error:', err);
+    }
+  }
+
+  async function loadCloudBaseline(userId) {
+    try {
+      const db = await openDB();
+      return await new Promise((resolve) => {
+        const tx = db.transaction(STORE_DATA, 'readonly');
+        const req = tx.objectStore(STORE_DATA).get(cloudBaselineKey(userId));
+        req.onsuccess = () => resolve(Array.isArray(req.result) ? normalizeProjects(req.result) : null);
+        req.onerror = () => resolve(null);
+      });
+    } catch {
+      return null;
+    }
+  }
+
+  function cloneProjects(projects) {
+    return JSON.parse(JSON.stringify(projects));
+  }
+
+  function projectsMatch(left, right) {
+    return JSON.stringify(left) === JSON.stringify(right);
+  }
+
   async function storeHandle(handle) {
     const db = await openDB();
     const tx = db.transaction(STORE_HANDLES, 'readwrite');
@@ -262,14 +302,40 @@
     signOut.textContent = `${session.user.email} · Sign out`;
     signOut.style.display = '';
     try {
+      // The linked JSON file may have been edited outside the app while signed out.
+      // Read it before deciding whether local data has changes to upload.
+      if (fileHandle) {
+        const file = await fileHandle.getFile();
+        const text = await file.text();
+        const parsed = text.trim() ? JSON.parse(text) : [];
+        if (!Array.isArray(parsed)) throw new Error('The linked JSON file must contain an array of projects.');
+        appData = normalizeProjects(parsed);
+        await saveToIndexedDB(appData);
+      }
+
+      const localData = cloneProjects(appData);
+      const baseline = await loadCloudBaseline(session.user.id);
       const result = await cloudRequest('GET');
       const remote = result.projects;
       if (result.exists && Array.isArray(remote)) {
-        appData = normalizeProjects(remote);
+        const normalizedRemote = normalizeProjects(remote);
+        // Before this baseline was introduced, an explicitly linked, populated file
+        // is the only record of edits made while signed out. Preserve it on upgrade.
+        const hasLocalChanges = baseline !== null
+          ? !projectsMatch(localData, baseline)
+          : Boolean(fileHandle && localData.length && !projectsMatch(localData, normalizedRemote));
+        if (hasLocalChanges) {
+          // Upload edits made while signed out; unchanged local data still follows Neon.
+          await cloudRequest('PUT', localData);
+          appData = localData;
+        } else {
+          appData = normalizedRemote;
+        }
       } else {
         await cloudRequest('PUT', appData);
       }
-      lastCloudData = JSON.parse(JSON.stringify(appData));
+      lastCloudData = cloneProjects(appData);
+      await saveCloudBaseline(session.user.id, lastCloudData);
       await mirrorCloudDataToFile();
       cloudReady = true;
       updateStatus('cloud-connected');
@@ -508,6 +574,7 @@
         }
         await cloudRequest('PUT', snapshot);
         lastCloudData = snapshot;
+        await saveCloudBaseline(savingUserId, snapshot);
         updateStatus('cloud-connected');
       }
       await writeDataToFile(snapshot);

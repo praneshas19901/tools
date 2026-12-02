@@ -202,7 +202,7 @@
                 <ul>
                     <li><strong>Automatic Browser Persistence:</strong> Every edit is automatically saved inside your browser's local IndexedDB database, so your projects stay safe on Android Brave/Chrome even if you close the tab.</li>
                     <li><strong>Private Cloud Sync:</strong> Sign in with Neon Auth to sync your workspace across devices. Each account has a separate Neon workspace; cloud sync requires Neon Auth and the project API to be configured by the site owner.</li>
-                    <li><strong>Neon is authoritative after sign-in:</strong> Existing Neon data replaces local data; a new account workspace is seeded from this device once. Later saves go to Neon first, then update the local cache and linked JSON file.</li>
+                    <li><strong>Neon is authoritative after sign-in:</strong> A new account workspace is seeded from this device once. When signing back in, local changes made since the last successful sync are uploaded to Neon; if local data has not changed, Neon updates this device. Later saves go to Neon first, then update the local cache and linked JSON file.</li>
                     <li><strong>Transferring Between PC &amp; Phone:</strong> Use <code>⬇️ Export JSON</code> to download your <code>projects.json</code> file and <code>⬆️ Import JSON</code> to load it on any device.</li>
                     <li><strong>Desktop Direct File Sync:</strong> On supported desktop browsers, you can still link a live <code>projects.json</code> file directly on disk.</li>
                 </ul>
