@@ -22,7 +22,8 @@
             <!-- Desktop Native File System Buttons (Hidden automatically on Android/Mobile) -->
             
             <!-- Universal Import / Export Buttons (Works on Android Brave, Chrome, iOS & Desktop) -->
-            <button type="button" id="exportJsonBtn" class="btn-secondary" title="Download an encrypted workspace backup">Download Encrypted Backup</button>
+            <button type="button" id="importJsonBtn" class="btn-secondary" title="Import a JSON project file">Import JSON</button>
+            <button type="button" id="exportJsonBtn" class="btn-secondary" title="Export an unencrypted JSON project file">Export Plain JSON</button>
             <button type="button" class="btn-secondary" id="cloudSignInBtn">Cloud Sign in</button>
             <button type="button" class="btn-secondary" id="cloudSignOutBtn" style="display:none;"></button>
 
@@ -198,10 +199,10 @@
                 <ul>
                     <li><strong>Encrypted cloud sync:</strong> Sign in with Neon Auth, then create or unlock this account’s separate encryption vault. The browser encrypts the workspace before sending it to the V2 Neon table.</li>
                     <li><strong>Local cache:</strong> IndexedDB stores only encrypted workspace data and wrapped key metadata. Editing requires an online, authenticated, unlocked workspace; offline writes are not queued.</li>
-                    <li><strong>Encrypted backup:</strong> Download Encrypted Backup saves the encrypted envelope and wrapped key. V2 does not yet include a restore flow.</li>
+                    <li><strong>JSON files:</strong> Import JSON reads a selected projects array and encrypts it before cloud upload. Export Plain JSON writes readable project data to a file you choose after a warning. Exported files are not protected by the cloud encryption.</li>
                     <li><strong>Legacy data:</strong> V1 data and JSON files are not automatically migrated. Keep the original workspace until you have separately retained any data you need.</li>
                 </ul>
-                <p><strong>V2 encryption:</strong> Project fields, dates, budgets, milestones, tasks and notes are encrypted in this browser before cloud upload. Neon stores ciphertext plus the passphrase-wrapped random key. Record sizes, update times, account identity and access patterns remain visible. The encryption passphrase is separate from sign-in and has no recovery path in this version. JavaScript delivered by the site owner can access unlocked data; XSS, hostile extensions and compromised devices can also expose it.</p>
+                <p><strong>V2 encryption:</strong> Project fields, dates, budgets, milestones, tasks and notes are encrypted in this browser before cloud upload. Neon stores ciphertext plus the passphrase-wrapped random key. Record sizes, update times, account identity and access patterns remain visible. The encryption passphrase is separate from sign-in, must be at least 14 characters with a punctuation mark or symbol, and has no recovery path in this version. JavaScript delivered by the site owner can access unlocked data; XSS, hostile extensions and compromised devices can also expose it.</p>
 
                 <h3>📊 Interactive Gantt Chart View</h3>
                 <ul>
@@ -239,7 +240,7 @@
         <div class="modal-content">
             <div class="modal-header"><span id="vaultModalTitle">Unlock encrypted workspace</span></div>
             <p id="vaultModalDescription" style="font-size:0.85rem;color:var(--text-muted);margin-bottom:14px;">This passphrase is separate from your sign-in password and is never sent to Neon.</p>
-            <div class="form-group"><label>Encryption passphrase</label><input type="password" id="vaultPassphrase" autocomplete="new-password" minlength="12"></div>
+            <div class="form-group"><label>Encryption passphrase</label><input type="password" id="vaultPassphrase" autocomplete="new-password" minlength="14"></div>
             <div class="form-group" id="vaultConfirmGroup" style="display:none;"><label>Confirm passphrase</label><input type="password" id="vaultPassphraseConfirm" autocomplete="new-password"></div>
             <p id="vaultMessage" role="status" style="font-size:0.8rem;color:var(--warning);"></p>
             <div class="modal-actions">

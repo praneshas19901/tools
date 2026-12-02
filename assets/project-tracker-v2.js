@@ -24,6 +24,7 @@
 
   let appData = [];
   let showCompletedView = false;
+  const supportsFileSystemAccess = typeof window.showOpenFilePicker === 'function' && typeof window.showSaveFilePicker === 'function';
 
 
   const DB_NAME = 'ProjectTrackerE2EEDB_v1';
@@ -79,6 +80,10 @@
 
   function recordAad(userId, recordId = 'workspace') {
     return new TextEncoder().encode(JSON.stringify({ user_id: userId, record_id: recordId, collection: 'projects', schema_version: 1, format_version: ENVELOPE_VERSION }));
+  }
+
+  function hasPassphraseSpecialCharacter(value) {
+    return /[\p{P}\p{S}]/u.test(value);
   }
 
   async function createVault(passphrase, userId) {
@@ -276,7 +281,7 @@
     if (!modal) return;
     document.getElementById('vaultModalTitle').textContent = vaultMode === 'create' ? 'Create your encryption vault' : 'Unlock encrypted workspace';
     document.getElementById('vaultModalDescription').textContent = vaultMode === 'create'
-      ? 'Choose a separate passphrase with at least 12 characters. Losing it means the encrypted data cannot be recovered; no recovery key is implemented in this version.'
+      ? 'Choose a separate passphrase with at least 14 characters and at least one punctuation mark or symbol. Losing it means the encrypted data cannot be recovered; no recovery key is implemented in this version.'
       : 'Enter the encryption passphrase you chose for this account. It is used only in this browser and is never sent to Neon.';
     document.getElementById('vaultConfirmGroup').style.display = vaultMode === 'create' ? '' : 'none';
     document.getElementById('vaultActionBtn').textContent = vaultMode === 'create' ? 'Create encrypted vault' : 'Unlock';
@@ -338,8 +343,11 @@
       message.textContent = 'Sign in before unlocking a vault.';
       return;
     }
-    if (vaultMode === 'create' && (passphrase.length < 12 || passphrase !== confirmField.value)) {
-      message.textContent = passphrase.length < 12 ? 'Use a passphrase with at least 12 characters.' : 'The passphrases do not match.';
+    const passphraseLength = Array.from(passphrase).length;
+    if (vaultMode === 'create' && (passphraseLength < 14 || !hasPassphraseSpecialCharacter(passphrase) || passphrase !== confirmField.value)) {
+      if (passphraseLength < 14) message.textContent = 'Use a passphrase with at least 14 characters.';
+      else if (!hasPassphraseSpecialCharacter(passphrase)) message.textContent = 'Add at least one punctuation mark or symbol.';
+      else message.textContent = 'The passphrases do not match.';
       return;
     }
     try {
@@ -537,22 +545,55 @@
     await handleCloudSession(null);
   }
 
+  function canUseFileIO() {
+    return supportsFileSystemAccess && !locked && Boolean(dataKey && cloudSession?.user?.id && cloudReady);
+  }
+
   async function exportJSON() {
-    if (!cloudSession?.user?.id || !lastEnvelope || !activeVault) {
-      alert('Unlock and sync your workspace before downloading an encrypted backup.');
+    if (!canUseFileIO()) {
+      alert(supportsFileSystemAccess ? 'Sign in and unlock your workspace before exporting.' : 'This browser does not support the File System Access API required for JSON export.');
       return;
     }
-    const dataStr = JSON.stringify({ format: 'zerovault-project-tracker-backup', backup_version: 1, user_id: cloudSession.user.id, envelope: lastEnvelope, vault: activeVault }, null, 2);
-    const blob = new Blob([dataStr], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
+    if (!confirm('This will write all projects, budgets, dates, milestones, tasks, and notes to a local JSON file in unencrypted form. Anyone with access to that file can read it. Continue?')) return;
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: 'projects.json',
+        types: [{ description: 'JSON File', accept: { 'application/json': ['.json'] } }],
+      });
+      const writable = await handle.createWritable();
+      await writable.write(JSON.stringify(appData, null, 2));
+      await writable.close();
+    } catch (err) {
+      if (err.name !== 'AbortError') alert('Could not export the JSON file. Check the selected file and browser permissions.');
+    }
+  }
 
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'project-tracker-encrypted-backup.json';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+  async function importJSON() {
+    if (!canUseFileIO()) {
+      alert(supportsFileSystemAccess ? 'Sign in and unlock your workspace before importing.' : 'This browser does not support the File System Access API required for JSON import.');
+      return;
+    }
+    try {
+      const [handle] = await window.showOpenFilePicker({
+        types: [{ description: 'JSON File', accept: { 'application/json': ['.json'] } }],
+        multiple: false,
+      });
+      const file = await handle.getFile();
+      if (file.size > MAX_ENVELOPE_BYTES) throw new Error('The JSON file is too large.');
+      const parsed = JSON.parse(await file.text());
+      if (!Array.isArray(parsed)) throw new Error('Expected a JSON array of projects.');
+      if (!confirm('The selected JSON file is read in this browser and its contents will replace the current workspace. The imported data will be encrypted before it is sent to Neon. Continue?')) return;
+      const previousData = JSON.parse(JSON.stringify(appData));
+      appData = normalizeProjects(parsed);
+      if (!await saveData()) {
+        appData = previousData;
+        render();
+        return;
+      }
+      alert(`Imported and encrypted ${appData.length} project(s).`);
+    } catch (err) {
+      if (err.name !== 'AbortError') alert('Could not import the JSON file. Choose a valid, supported projects array and try again.');
+    }
   }
 
   function updateStatus(mode) {
@@ -577,13 +618,13 @@
     render();
     if (locked || !dataKey || !cloudSession?.user?.id) {
       alert('Unlock your encrypted workspace before saving.');
-      return;
+      return false;
     }
     const snapshot = JSON.parse(JSON.stringify(appData));
     const savingUserId = cloudSession?.user?.id || null;
     if (!cloudReady) {
       alert('Cloud sync is not ready. This change was not saved; reconnect and unlock before trying again.');
-      return;
+      return false;
     }
 
     const saveOperation = saveQueue.then(async () => {
@@ -600,10 +641,12 @@
 
     try {
       await saveOperation;
+      return true;
     } catch (err) {
       updateStatus('cloud-error');
       console.error('Encrypted project save failed.');
       alert('Neon did not confirm this encrypted save. Check the connection or reload to resolve a concurrent change, then retry.');
+      return false;
     }
   }
 
@@ -1066,12 +1109,20 @@
     const container = document.getElementById('projectContainer');
     const toggleBtn = document.getElementById('completedToggleBtn');
     const newProjectBtn = document.getElementById('newProjectBtn');
+    const importButton = document.getElementById('importJsonBtn');
+    const exportButton = document.getElementById('exportJsonBtn');
     const viewTitle = document.getElementById('viewTitle');
     const viewSubtitle = document.getElementById('viewSubtitle');
 
     container.inert = locked;
     newProjectBtn.disabled = locked;
     toggleBtn.disabled = locked;
+    importButton.disabled = !canUseFileIO();
+    exportButton.disabled = !canUseFileIO();
+    if (!supportsFileSystemAccess) {
+      importButton.title = 'Requires a browser with the File System Access API.';
+      exportButton.title = 'Requires a browser with the File System Access API.';
+    }
 
     const completedCountTotal = appData.filter((p) => calculateProjectMetrics(p).progress === 100).length;
     toggleBtn.textContent = showCompletedView ? '← Back to Active' : `🏆 Completed (${completedCountTotal})`;
@@ -1473,6 +1524,7 @@
   }
 
   function bindStaticListeners() {
+    document.getElementById('importJsonBtn')?.addEventListener('click', importJSON);
     document.getElementById('exportJsonBtn')?.addEventListener('click', exportJSON);
     document.getElementById('cloudSignInBtn')?.addEventListener('click', openCloudAuth);
     document.getElementById('cloudSignOutBtn')?.addEventListener('click', signOutCloud);
