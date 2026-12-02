@@ -279,18 +279,63 @@
   function setupDemoWarning() {
     const banner = document.getElementById('demoWarningBanner');
     const hideButton = document.getElementById('hideDemoWarningBtn');
-    if (!banner || !hideButton) return;
+    const fullText = document.getElementById('demoWarningFullText');
+    const compactText = document.getElementById('demoWarningCompactText');
+    if (!banner || !hideButton || !fullText || !compactText) return;
+
+    function setCompactMode(compact) {
+      if (compact) {
+        banner.style.position = 'fixed';
+        banner.style.zIndex = '9999';
+        banner.style.left = 'auto';
+        banner.style.right = '12px';
+        banner.style.top = 'auto';
+        banner.style.bottom = '12px';
+        banner.style.width = 'min(460px, calc(100vw - 24px))';
+        banner.style.maxWidth = '460px';
+        banner.style.margin = '0';
+        banner.style.padding = '8px 10px';
+        banner.style.fontSize = '0.75rem';
+        banner.style.lineHeight = '1.35';
+        banner.style.boxShadow = '0 4px 18px rgba(0,0,0,0.22)';
+        fullText.style.display = 'none';
+        compactText.style.display = 'inline';
+        hideButton.textContent = 'Show at top';
+        hideButton.setAttribute('aria-label', 'Show full demo warning at the top');
+      } else {
+        banner.style.position = 'static';
+        banner.style.zIndex = '';
+        banner.style.left = '';
+        banner.style.right = '';
+        banner.style.top = '';
+        banner.style.bottom = '';
+        banner.style.width = '';
+        banner.style.maxWidth = '1400px';
+        banner.style.margin = '12px auto';
+        banner.style.padding = '14px 18px';
+        banner.style.fontSize = '0.95rem';
+        banner.style.lineHeight = '1.5';
+        banner.style.boxShadow = '';
+        fullText.style.display = 'inline';
+        compactText.style.display = 'none';
+        hideButton.textContent = 'Hide';
+        hideButton.setAttribute('aria-label', 'Move demo warning to the bottom');
+      }
+      banner.dataset.compact = compact ? 'true' : 'false';
+    }
+
     try {
-      banner.hidden = localStorage.getItem('projectTrackerV2DemoWarningDismissed') === 'true';
+      setCompactMode(localStorage.getItem('projectTrackerV2DemoWarningCompact') === 'true');
     } catch {
-      // If browser storage is unavailable, show the banner on each load.
+      setCompactMode(false);
     }
     hideButton.addEventListener('click', () => {
-      banner.hidden = true;
+      const compact = banner.dataset.compact !== 'true';
+      setCompactMode(compact);
       try {
-        localStorage.setItem('projectTrackerV2DemoWarningDismissed', 'true');
+        localStorage.setItem('projectTrackerV2DemoWarningCompact', compact ? 'true' : 'false');
       } catch {
-        // The current page still hides the warning if preferences cannot be saved.
+        // The current page still changes layout if preferences cannot be saved.
       }
     });
   }
