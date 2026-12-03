@@ -114,7 +114,7 @@ Below is an overview of the tools currently available in this repository:
 - **Styling**: Tailwind CSS (CDN-loaded in some tools; Daily Tracker uses local assets)
 - **UI Assets**: FontAwesome icon library (Daily Tracker loads it locally). The bundled Inter fonts are copyright 2016 The Inter Project Authors and distributed under the [SIL Open Font License 1.1](assets/OFL.txt).
 - **Persistence**: Local JSON file through File system access API \ Browser `LocalStorage` and `IndexedDB` APIs (offline-first; Progress Timers uses IndexedDB)
-| 🟢 | 📋 **Project Tracker V1 + V2** | `Productivity` | Plan projects, milestones and tasks with Gantt views. V2 adds browser-side end-to-end encryption and encrypted Neon sync; see the privacy notes below. |
+- 📋 **Project Tracker V1 + V2** | `Productivity` | Plan projects, milestones and tasks with Gantt views. V2 adds browser-side end-to-end encryption and encrypted Neon sync; see the privacy notes below.
 
 ---
 
