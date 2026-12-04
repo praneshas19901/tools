@@ -27,7 +27,7 @@ In the repository, open **Settings → Secrets and variables → Actions → New
 | `NEON_AUTH_URL` | The Auth URL copied from Neon Console. |
 | `NEON_DATA_API_URL` | The Data API URL copied from Neon Console. |
 
-The GitHub Pages workflow injects these values only into `project-tracker.html`. Its separate `SUPABASE_URL` and `SUPABASE_ANON_KEY` secrets are used only for `calorietracker-v2.html`. No Vercel deployment or `NEON_DATABASE_URL` secret is needed.
+This guide documents the legacy non-E2EE workspace schema. The current Project Tracker is V2 and uses the separate encrypted schema documented in [`project-tracker-e2ee-v2.md`](project-tracker-e2ee-v2.md). The workflow now injects Neon settings into V2. Its separate `SUPABASE_URL` and `SUPABASE_ANON_KEY` secrets are used only for `calorietracker-v2.html`. No Vercel deployment or `NEON_DATABASE_URL` secret is needed.
 
 After adding both secrets, run **Actions → Deploy to GitHub Pages → Run workflow**, or push a change to `main`. The workflow publishes the static app with the two endpoint URLs.
 

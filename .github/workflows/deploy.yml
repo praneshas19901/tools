@@ -54,7 +54,7 @@ jobs:
           print("Injected Supabase settings into Calorie Tracker")
           EOF
 
-      - name: Inject Neon settings into Project Tracker pages
+      - name: Inject Neon settings into Project Tracker V2
         env:
           NEON_AUTH_URL: ${{ secrets.NEON_AUTH_URL }}
           NEON_DATA_API_URL: ${{ secrets.NEON_DATA_API_URL }}
@@ -66,14 +66,14 @@ jobs:
               "__NEON_AUTH_URL__": os.environ.get("NEON_AUTH_URL", ""),
               "__NEON_DATA_API_URL__": os.environ.get("NEON_DATA_API_URL", ""),
           }
-          for filename in ("project-tracker.html", "project-tracker-v2.html"):
-              with open(filename, "r", encoding="utf-8") as f:
-                  content = f.read()
-              for placeholder, value in replacements.items():
-                  content = content.replace(placeholder, value)
-              with open(filename, "w", encoding="utf-8") as f:
-                  f.write(content)
-              print(f"Injected Neon settings into {filename}")
+          filename = "project-tracker-v2.html"
+          with open(filename, "r", encoding="utf-8") as f:
+              content = f.read()
+          for placeholder, value in replacements.items():
+              content = content.replace(placeholder, value)
+          with open(filename, "w", encoding="utf-8") as f:
+              f.write(content)
+          print(f"Injected Neon settings into {filename}")
           EOF
 
       - name: Stage All Root HTML Files
