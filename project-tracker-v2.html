@@ -212,7 +212,7 @@
                     <li><strong>Encrypted cloud sync:</strong> Sign in with Neon Auth, then create or unlock this account’s separate encryption vault. The browser encrypts the workspace before sending it to the V2 Neon table.</li>
                     <li><strong>Local cache:</strong> IndexedDB stores only encrypted workspace data and wrapped key metadata. Editing requires an online, authenticated, unlocked workspace; offline writes are not queued.</li>
                     <li><strong>JSON files:</strong> Import JSON reads a selected projects array and encrypts it before cloud upload. Export Plain JSON writes readable project data to a file you choose after a warning. Exported files are not protected by the cloud encryption.</li>
-                    <li><strong>Legacy data:</strong> V1 data and JSON files are not automatically migrated. Keep the original workspace until you have separately retained any data you need.</li>
+                    <li><strong>Existing data:</strong> Existing workspaces and JSON files are not automatically migrated. Keep a separate copy of any data you need before starting fresh.</li>
                 </ul>
                 <p><strong>V2 encryption:</strong> Project fields, dates, budgets, milestones, tasks and notes are encrypted in this browser before cloud upload. Neon stores ciphertext plus the passphrase-wrapped random key. Record sizes, update times, account identity and access patterns remain visible. The encryption passphrase is separate from sign-in, must be at least 14 characters with a punctuation mark or symbol, and has no recovery path in this version. JavaScript delivered by the site owner can access unlocked data; XSS, hostile extensions and compromised devices can also expose it.</p>
 
