@@ -181,45 +181,6 @@
         <!-- Timer Panel & Active Exercise Stream -->
         <div class="lg:col-span-2 space-y-6">
 
-          <!-- Global Interactive Timer & Stopwatch -->
-          <div class="bg-slate-800 rounded-2xl p-6 border border-slate-700/80 relative overflow-hidden">
-            <div class="flex justify-between items-center mb-4">
-              <span class="text-xs font-bold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20">
-                Master Stopwatch & Timer
-              </span>
-              <div class="flex items-center space-x-2">
-                <button onclick="toggleTimerMode('stopwatch')" id="mode-sw-btn" class="text-xs px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-medium">Stopwatch</button>
-                <button onclick="toggleTimerMode('timer')" id="mode-tm-btn" class="text-xs px-2.5 py-1 rounded-lg bg-slate-700 text-slate-300 font-medium">Countdown</button>
-              </div>
-            </div>
-
-            <div class="text-center py-4">
-              <div id="timer-display" class="text-5xl md:text-6xl font-extrabold tracking-tight font-mono text-slate-100">00:00</div>
-              <p id="timer-status-text" class="text-xs text-slate-400 mt-2">Master session timer</p>
-            </div>
-
-            <!-- Countdown Timer Preset Setup -->
-            <div id="countdown-setup" class="hidden flex justify-center items-center space-x-2 my-2">
-              <button onclick="setCountdownMinutes(1)" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-xs rounded-lg text-slate-300">1 min</button>
-              <button onclick="setCountdownMinutes(2)" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-xs rounded-lg text-slate-300">2 min</button>
-              <button onclick="setCountdownMinutes(5)" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-xs rounded-lg text-slate-300">5 min</button>
-              <input type="number" id="custom-timer-min" placeholder="Min" class="w-16 bg-slate-900 border border-slate-700 text-xs px-2 py-1 rounded text-slate-100">
-              <button onclick="setCustomCountdown()" class="px-2 py-1 bg-indigo-600 text-xs rounded text-white">Set</button>
-            </div>
-
-            <div class="flex justify-center items-center space-x-4 mt-4">
-              <button id="timer-start-btn" onclick="startTimer()" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-medium shadow-lg shadow-emerald-600/20 transition flex items-center space-x-2">
-                <i class="fa-solid fa-play"></i><span>Start</span>
-              </button>
-              <button id="timer-pause-btn" onclick="pauseTimer()" class="px-6 py-2.5 bg-amber-600 hover:bg-amber-500 text-white rounded-xl font-medium shadow-lg shadow-amber-600/20 transition flex items-center space-x-2 hidden">
-                <i class="fa-solid fa-pause"></i><span>Pause</span>
-              </button>
-              <button onclick="resetTimer()" class="px-4 py-2.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl font-medium transition">
-                <i class="fa-solid fa-rotate-right"></i>
-              </button>
-            </div>
-          </div>
-
           <!-- Active Exercises Queue -->
           <div class="bg-slate-800 rounded-2xl p-5 border border-slate-700/80">
             <div class="flex justify-between items-center mb-4">
@@ -280,9 +241,6 @@
     FitPulse &copy; 2026 - Pure JSON File Persistence Only.
   </footer>
 
-  <!-- Audio alert tone for timer -->
-  <audio id="timer-beep" src="assets/timer-beep.wav" preload="auto"></audio>
-
   <script>
     const MET_VALUES = {
       walking: 3.8,
@@ -301,13 +259,6 @@
     let userWeight = 70;
 
     let fileHandle = null; 
-
-    let timerMode = 'stopwatch';
-    let masterTimerRunning = false;
-    let masterTimerStartTime = 0;
-    let masterTimerPausedElapsed = 0;
-    let countdownTargetSeconds = 0;
-    let masterIntervalId = null;
 
     let exerciseTimers = {}; // stores active interval handles & start references
 
@@ -603,10 +554,8 @@
       const steps = parseInt(document.getElementById('ex-steps').value) || 0;
       const defaultDurationMins = parseFloat(document.getElementById('ex-duration').value);
       const validDurationMins = isNaN(defaultDurationMins) ? 0 : Math.max(0, defaultDurationMins);
-
       const burnRate = getCalorieRatePerMin(type);
       const initialCalories = Math.round(burnRate * validDurationMins);
-      const initialSeconds = Math.round(validDurationMins * 60);
 
       const exerciseItem = {
         id: Date.now(),
@@ -618,10 +567,10 @@
         durationMins: validDurationMins,
         burnRate: burnRate.toFixed(1),
         caloriesBurned: initialCalories,
-        elapsedSeconds: initialSeconds,
+        elapsedSeconds: 0,
         isRunning: false,
         startTime: 0,
-        pausedElapsed: initialSeconds
+        pausedElapsed: 0
       };
 
       activeSession.push(exerciseItem);
@@ -884,109 +833,6 @@
       updateDashboardSummary();
     }
 
-    function toggleTimerMode(mode) {
-      timerMode = mode;
-      updateMasterTimerDisplay();
-      
-      const swBtn = document.getElementById('mode-sw-btn');
-      const tmBtn = document.getElementById('mode-tm-btn');
-      const setup = document.getElementById('countdown-setup');
-
-      if (mode === 'stopwatch') {
-        swBtn.className = "text-xs px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-medium";
-        tmBtn.className = "text-xs px-2.5 py-1 rounded-lg bg-slate-700 text-slate-300 font-medium";
-        setup.classList.add('hidden');
-        document.getElementById('timer-status-text').innerText = "Stopwatch mode";
-      } else {
-        tmBtn.className = "text-xs px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-medium";
-        swBtn.className = "text-xs px-2.5 py-1 rounded-lg bg-slate-700 text-slate-300 font-medium";
-        setup.classList.remove('hidden');
-        document.getElementById('timer-status-text').innerText = "Countdown mode";
-      }
-    }
-
-    function setCountdownMinutes(mins) {
-      countdownTargetSeconds = mins * 60;
-      masterTimerPausedElapsed = 0;
-      updateMasterTimerDisplay();
-    }
-
-    function setCustomCountdown() {
-      const min = parseInt(document.getElementById('custom-timer-min').value) || 1;
-      setCountdownMinutes(min);
-    }
-
-    function startTimer() {
-      if (masterTimerRunning) return;
-      masterTimerRunning = true;
-      masterTimerStartTime = Date.now();
-
-      document.getElementById('timer-start-btn').classList.add('hidden');
-      document.getElementById('timer-pause-btn').classList.remove('hidden');
-
-      masterIntervalId = setInterval(() => {
-        const now = Date.now();
-        const diffSeconds = Math.floor((now - masterTimerStartTime) / 1000);
-        const currentElapsed = masterTimerPausedElapsed + diffSeconds;
-
-        if (timerMode === 'countdown') {
-          const remaining = countdownTargetSeconds - currentElapsed;
-          if (remaining <= 0) {
-            pauseTimer();
-            masterTimerPausedElapsed = countdownTargetSeconds;
-            updateMasterTimerDisplay();
-            document.getElementById('timer-beep').play();
-            alert("Master countdown complete!");
-            return;
-          }
-        }
-        updateMasterTimerDisplay();
-      }, 200);
-    }
-
-    function pauseTimer() {
-      if (!masterTimerRunning) return;
-      masterTimerRunning = false;
-      clearInterval(masterIntervalId);
-
-      const now = Date.now();
-      const diffSeconds = Math.floor((now - masterTimerStartTime) / 1000);
-      masterTimerPausedElapsed += diffSeconds;
-
-      document.getElementById('timer-start-btn').classList.remove('hidden');
-      document.getElementById('timer-pause-btn').classList.add('hidden');
-    }
-
-    function resetTimer() {
-      pauseTimer();
-      masterTimerPausedElapsed = 0;
-      updateMasterTimerDisplay();
-    }
-
-    function updateMasterTimerDisplay() {
-      let activeSecs = 0;
-      if (masterTimerRunning) {
-        const diffSeconds = Math.floor((Date.now() - masterTimerStartTime) / 1000);
-        activeSecs = masterTimerPausedElapsed + diffSeconds;
-      } else {
-        activeSecs = masterTimerPausedElapsed;
-      }
-
-      if (timerMode === 'countdown') {
-        activeSecs = Math.max(0, countdownTargetSeconds - activeSecs);
-      }
-
-      const hrs = Math.floor(activeSecs / 3600);
-      const mins = Math.floor((activeSecs % 3600) / 60);
-      const secs = activeSecs % 60;
-
-      const formatted = hrs > 0 
-        ? `${String(hrs).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`
-        : `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
-
-      document.getElementById('timer-display').innerText = formatted;
-    }
-
     // --- Logging & Direct JSON File Persistence ---
     async function saveCurrentSessionLog() {
       if (!fileHandle) {
@@ -1001,7 +847,6 @@
 
       Object.values(exerciseTimers).forEach(t => clearInterval(t.intervalId));
       exerciseTimers = {};
-      pauseTimer();
 
       const now = new Date();
       const logEntry = {
