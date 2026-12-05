@@ -292,6 +292,46 @@
                 </div>
             </div>
 
+            <!-- WATER TRACKING (SEPARATE FROM NUTRIENT TOTALS) -->
+            <section class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+                <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-5">
+                    <div>
+                        <h2 class="font-bold text-slate-700 dark:text-slate-200 text-lg">Water</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Track plain water separately from calories and nutrients.</p>
+                    </div>
+                    <label class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                        Daily goal
+                        <input type="number" min="250" max="10000" step="250" x-model.number="waterTargetMl" @change="saveWaterTarget()" class="w-24 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1.5 text-right font-semibold text-slate-700 dark:text-slate-200">
+                        <span>mL</span>
+                    </label>
+                </div>
+
+                <div class="bg-sky-50 dark:bg-sky-950/30 p-4 rounded-xl border border-sky-100 dark:border-sky-900/50 space-y-2">
+                    <div class="flex justify-between items-center text-xs font-semibold">
+                        <span class="text-sky-800 dark:text-sky-300">Today's water</span>
+                        <span class="font-mono text-sky-800 dark:text-sky-300" x-text="`${waterIntakeMl.toLocaleString()} / ${waterTargetMl.toLocaleString()} mL · ${getWaterProgressPercentage()}%`"></span>
+                    </div>
+                    <div class="w-full bg-sky-100 dark:bg-slate-700 h-3 rounded-full overflow-hidden" role="progressbar" aria-label="Water intake progress" :aria-valuenow="waterIntakeMl" :aria-valuemin="0" :aria-valuemax="waterTargetMl">
+                        <div class="h-full bg-sky-500 rounded-full transition-all duration-300" :style="`width: ${Math.min(getWaterProgressPercentage(), 100)}%`"></div>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400" x-text="waterIntakeMl >= waterTargetMl ? 'Daily goal reached' : `${(waterTargetMl - waterIntakeMl).toLocaleString()} mL to your goal`"></p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 mt-4">
+                    <div class="flex gap-2">
+                        <button @click="addWater(250)" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold rounded-xl transition">+250 mL</button>
+                        <button @click="addWater(500)" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold rounded-xl transition">+500 mL</button>
+                        <button @click="removeWater(250)" :disabled="waterIntakeMl === 0" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition" aria-label="Remove 250 milliliters">−250</button>
+                    </div>
+                    <form class="flex gap-2 sm:ml-auto" @submit.prevent="addWater()">
+                        <input type="number" min="1" max="5000" step="50" x-model.number="waterAmountInput" aria-label="Custom water amount in milliliters" class="w-32 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-700 dark:text-slate-200">
+                        <button type="submit" class="px-4 py-2 bg-slate-700 hover:bg-slate-800 dark:bg-slate-600 dark:hover:bg-slate-500 text-white text-sm font-semibold rounded-xl transition">Add mL</button>
+                    </form>
+                </div>
+
+                <p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400 mt-4">There is no single daily plain-water limit for everyone. For healthy adults in temperate climates, the National Academies' adequate intake is 2.7 L/day for women and 3.7 L/day for men of <em>total water</em> from food and all drinks; needs vary. This bar counts only plain water you log. Your water goal and daily amounts are saved in this browser and are not part of cloud sync. <a href="https://www.nationalacademies.org/news/report-sets-dietary-intake-levels-for-water-salt-and-potassium-to-maintain-health-and-reduce-chronic-disease-risk" target="_blank" rel="noopener noreferrer" class="text-sky-700 dark:text-sky-300 underline">Source</a></p>
+            </section>
+
             <!-- MICRONUTRIENTS & RDA TRACKING PANEL -->
             <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
                 <h2 class="font-bold text-slate-700 dark:text-slate-200 text-lg mb-4">Micronutrients & Electrolytes (RDA Limits)</h2>
@@ -942,6 +982,9 @@
                 selectedDate: '',
                 dailyTarget: 1200,
                 macroTargets: { protein: 90, carbs: 135, fat: 33 },
+                waterTargetMl: 2000,
+                waterIntakeMl: 0,
+                waterAmountInput: 250,
 
                 foodEntries: [],
                 builtinFoodDatabase: [],
@@ -1046,6 +1089,10 @@
                         this.dailyTarget = parseInt(savedTarget);
                     } else {
                         this.dailyTarget = 1200;
+                    }
+                    const savedWaterTarget = Number(localStorage.getItem('waterTargetMl'));
+                    if (Number.isFinite(savedWaterTarget) && savedWaterTarget > 0) {
+                        this.waterTargetMl = Math.min(10000, Math.max(250, savedWaterTarget));
                     }
                     this.onSliderChange();
 
@@ -1647,6 +1694,12 @@ async searchFoodAPIs() {
 
                 async loadDayData() {
                     var self = this;
+                    try {
+                        const waterLogs = JSON.parse(localStorage.getItem('waterLogs') || '{}');
+                        self.waterIntakeMl = Math.max(0, Math.round(Number(waterLogs[self.selectedDate]) || 0));
+                    } catch (e) {
+                        self.waterIntakeMl = 0;
+                    }
                     if (self.dbConnected && self.supabaseClient && self.isUserApproved) {
                         try {
                             const { data, error } = await self.supabaseClient
@@ -1680,6 +1733,45 @@ async searchFoodAPIs() {
                     const logs = JSON.parse(localStorage.getItem('calorieLogs') || '{}');
                     this.foodEntries = logs[this.selectedDate] || [];
                     this.calculateTotals();
+                },
+
+                saveWaterTarget() {
+                    const target = Number(this.waterTargetMl) || 2000;
+                    this.waterTargetMl = Math.min(10000, Math.max(250, Math.round(target / 250) * 250));
+                    localStorage.setItem('waterTargetMl', this.waterTargetMl.toString());
+                },
+
+                getWaterProgressPercentage() {
+                    return this.waterTargetMl > 0 ? Math.round((this.waterIntakeMl / this.waterTargetMl) * 100) : 0;
+                },
+
+                addWater(amount = this.waterAmountInput) {
+                    const milliliters = Math.round(Number(amount));
+                    if (!Number.isFinite(milliliters) || milliliters < 1 || milliliters > 5000) {
+                        this.showToast('Enter a water amount from 1 to 5,000 mL', '⚠️');
+                        return;
+                    }
+                    this.waterIntakeMl += milliliters;
+                    this.saveWaterLog();
+                    this.showToast(`Added ${milliliters} mL water`, '💧');
+                },
+
+                removeWater(amount = 250) {
+                    const milliliters = Math.max(0, Math.round(Number(amount) || 0));
+                    this.waterIntakeMl = Math.max(0, this.waterIntakeMl - milliliters);
+                    this.saveWaterLog();
+                },
+
+                saveWaterLog() {
+                    let waterLogs = {};
+                    try {
+                        const savedLogs = JSON.parse(localStorage.getItem('waterLogs') || '{}');
+                        if (savedLogs && typeof savedLogs === 'object' && !Array.isArray(savedLogs)) waterLogs = savedLogs;
+                    } catch (e) {
+                        console.warn('Could not read saved water logs; starting a new water log.', e);
+                    }
+                    waterLogs[this.selectedDate] = this.waterIntakeMl;
+                    localStorage.setItem('waterLogs', JSON.stringify(waterLogs));
                 },
 
                 async saveDayData() {
