@@ -243,23 +243,32 @@
       const db = await openDB();
       const tx = db.transaction(STORE_NAME, 'readwrite');
       tx.objectStore(STORE_NAME).put(handle, 'dirHandle');
-      return new Promise((resolve) => {
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => resolve();
+      await new Promise((resolve, reject) => {
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || new Error('Saving folder access was aborted.'));
       });
+      db.close();
     } catch (err) {
       console.error('Error saving handle to IndexedDB:', err);
+      throw err;
     }
   }
 
   async function getHandleFromDB() {
     try {
       const db = await openDB();
-      return new Promise((resolve, reject) => {
+      return await new Promise((resolve, reject) => {
         const tx = db.transaction(STORE_NAME, 'readonly');
         const req = tx.objectStore(STORE_NAME).get('dirHandle');
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+          db.close();
+          resolve(req.result);
+        };
+        req.onerror = () => {
+          db.close();
+          reject(req.error);
+        };
       });
     } catch {
       return null;
@@ -271,11 +280,13 @@
       if (!dirHandle) {
         dirHandle = await window.showDirectoryPicker();
         await saveHandleToDB(dirHandle);
-      } else {
-        const permission = await dirHandle.requestPermission({ mode: 'readwrite' });
-        if (permission !== 'granted') {
-          throw new Error('Permission denied.');
-        }
+      }
+      let permission = await dirHandle.queryPermission({ mode: 'readwrite' });
+      if (permission !== 'granted') {
+        permission = await dirHandle.requestPermission({ mode: 'readwrite' });
+      }
+      if (permission !== 'granted') {
+        throw new Error('Permission denied.');
       }
 
       await loadDataFromFolder();
@@ -1174,6 +1185,16 @@
       const savedHandle = await getHandleFromDB();
       if (savedHandle) {
         dirHandle = savedHandle;
+        try {
+          const permission = await dirHandle.queryPermission({ mode: 'readwrite' });
+          if (permission === 'granted') {
+            await loadDataFromFolder();
+            setConnectedUI();
+            return;
+          }
+        } catch (err) {
+          console.warn('Could not check saved folder permission:', err);
+        }
         setNeedsPermissionUI();
       }
     } catch {
