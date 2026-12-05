@@ -56,7 +56,7 @@
       </button>
     </div>
     <div class="p-5 text-sm text-slate-300 space-y-4">
-      <p><strong class="text-slate-100">Set your weight:</strong> Enter your body weight in kilograms before adding exercises. The displayed calorie burn rates are calculated from your weight, so update it if it changes.</p>
+      <p><strong class="text-slate-100">Set your weight:</strong> Enter your body weight in kilograms before adding exercises. The displayed calorie burn rates are calculated from your weight, so update it if it changes. Your selected weight is saved in this browser and, when linked, in the workout JSON file.</p>
       <p><strong class="text-slate-100">Save your workout:</strong> Adding exercises only places them in the active session. It does not save them to your log. The active session is kept in this browser and restored after a refresh, but click <strong>Save Workout Log</strong> when you are finished to add it to your history and JSON file.</p>
       <p><strong class="text-slate-100">Choose a safe file location:</strong> Create a JSON log file with the name you want, or open a JSON file you already use. Choose a permanent, safe folder and keep the file there. Do not delete, rename, or move it; it contains your workout history. Consider making a separate backup.</p>
       <p><strong class="text-slate-100">Return to your data:</strong> The app remembers the file handle in this browser using IndexedDB. When you return, it reloads the saved logs from that file. If the browser asks, authorize access again. You can also use <strong>Open Existing JSON</strong> to select the file manually.</p>
@@ -110,7 +110,7 @@
             <div>
               <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold">User Body Weight</p>
               <div class="flex items-center space-x-1 mt-1">
-                <input type="number" id="user-weight" value="70" min="30" max="250" onchange="updateCalorieRates()" class="w-16 bg-slate-900 border border-slate-700 text-slate-100 rounded text-sm px-2 py-0.5 focus:ring-1 focus:ring-indigo-500 font-bold">
+                <input type="number" id="user-weight" value="70" min="30" max="250" onchange="updateCalorieRates(); persistUserWeight()" class="w-16 bg-slate-900 border border-slate-700 text-slate-100 rounded text-sm px-2 py-0.5 focus:ring-1 focus:ring-indigo-500 font-bold">
                 <span class="text-xs text-slate-400">kg</span>
               </div>
               <p class="text-[11px] text-amber-300 mt-1">Enter your weight; calorie burn rates depend on it.</p>
@@ -270,7 +270,7 @@
   </main>
 
   <footer class="text-center text-xs text-slate-500 py-6 border-t border-slate-800 mt-auto">
-    FitPulse &copy; 2026 - Pure JSON File Persistence Only.
+    FitPulse &copy; 2026 - Local JSON and IndexedDB Persistence.
   </footer>
 
   <script>
@@ -290,6 +290,7 @@
     let activeSession = [];
     let savedLogs = [];
     let userWeight = 70;
+    let userWeightUpdatedAt = 0;
 
     let fileHandle = null; 
 
@@ -349,7 +350,7 @@
       }
     }
 
-    // --- IndexedDB Persistence for File Handle ---
+    // --- IndexedDB Persistence for File Handle, Active Session and Weight ---
     function openIDB() {
       return new Promise((resolve, reject) => {
         const request = indexedDB.open('FitPulseDB_Pure', 2);
@@ -368,7 +369,12 @@
     }
 
     function saveActiveSessionToIDB() {
-      const snapshot = activeSession.map(item => ({ ...item }));
+      const snapshot = {
+        formatVersion: 1,
+        userWeightKg: userWeight,
+        userWeightUpdatedAt,
+        items: activeSession.map(item => ({ ...item }))
+      };
       activeSessionSaveQueue = activeSessionSaveQueue.catch(() => {}).then(async () => {
         const db = await openIDB();
         try {
@@ -403,9 +409,13 @@
           db.close();
         }
 
-        if (!Array.isArray(snapshot)) return;
+        const storedItems = Array.isArray(snapshot) ? snapshot : snapshot?.items;
+        const storedWeight = Array.isArray(snapshot) ? null : snapshot?.userWeightKg;
+        const storedWeightUpdatedAt = Array.isArray(snapshot) ? 0 : snapshot?.userWeightUpdatedAt;
+        applyUserWeight(storedWeight, storedWeightUpdatedAt);
+        if (!Array.isArray(storedItems)) return;
         const now = Date.now();
-        activeSession = snapshot.filter(item =>
+        activeSession = storedItems.filter(item =>
           item && typeof item === 'object' && Number.isSafeInteger(item.id) && typeof item.name === 'string'
         ).map(item => {
           const pausedElapsed = Math.max(0, Number(item.pausedElapsed) || 0);
@@ -519,14 +529,23 @@
       try {
         const file = await handle.getFile();
         const contents = await file.text();
-        const parsedLogs = contents.trim() ? JSON.parse(contents) : [];
-        if (!isValidWorkoutLogs(parsedLogs)) throw new Error("Invalid workout log data");
+        const hasContents = Boolean(contents.trim());
+        const parsedData = hasContents
+          ? parseWorkoutData(JSON.parse(contents))
+          : { logs: [], userWeightKg: null, userWeightUpdatedAt: 0, needsMigration: true };
+        if (!parsedData) throw new Error("Invalid workout log data");
+        const fileWeightIsStale = parsedData.userWeightKg !== null &&
+          (Number(parsedData.userWeightUpdatedAt) || 0) < userWeightUpdatedAt;
         fileHandle = handle;
-        savedLogs = parsedLogs;
+        savedLogs = parsedData.logs;
+        if (parsedData.userWeightKg !== null && applyUserWeight(parsedData.userWeightKg, parsedData.userWeightUpdatedAt)) {
+          void saveActiveSessionToIDB();
+        }
         onFileHandleSecured();
         renderActiveSession();
         updateDashboardSummary();
         renderHistoryLogs();
+        if (parsedData.needsMigration || fileWeightIsStale) await persistDataToFile();
         return true;
       } catch (err) {
         console.error("Error reading linked file:", err);
@@ -552,6 +571,58 @@
       return Array.isArray(value) && value.every(log =>
         log && typeof log === 'object' && !Array.isArray(log) && Array.isArray(log.exercises)
       );
+    }
+
+    function isValidUserWeight(value) {
+      const weight = Number(value);
+      return Number.isFinite(weight) && weight >= 30 && weight <= 250;
+    }
+
+    function parseWorkoutData(value) {
+      if (isValidWorkoutLogs(value)) {
+        const latestWeightLog = value.find(log => isValidUserWeight(log.userWeightKg));
+        return {
+          logs: value,
+          userWeightKg: latestWeightLog?.userWeightKg ?? null,
+          userWeightUpdatedAt: Date.parse(latestWeightLog?.timestamp) || 0,
+          needsMigration: true
+        };
+      }
+      if (value && typeof value === 'object' && !Array.isArray(value) &&
+          value.formatVersion === 1 && isValidWorkoutLogs(value.logs)) {
+        const hasWeight = isValidUserWeight(value.userWeightKg);
+        return {
+          logs: value.logs,
+          userWeightKg: hasWeight ? Number(value.userWeightKg) : null,
+          userWeightUpdatedAt: Number(value.userWeightUpdatedAt) || 0,
+          needsMigration: !hasWeight
+        };
+      }
+      return null;
+    }
+
+    function applyUserWeight(value, updatedAt = 0, force = false) {
+      if (!isValidUserWeight(value)) return false;
+      const normalizedUpdatedAt = Math.max(0, Number(updatedAt) || 0);
+      if (!force && normalizedUpdatedAt < userWeightUpdatedAt) return false;
+      userWeight = Number(value);
+      userWeightUpdatedAt = normalizedUpdatedAt;
+      const input = document.getElementById('user-weight');
+      if (input) input.value = userWeight;
+      updateCalorieRates();
+      return true;
+    }
+
+    async function persistUserWeight() {
+      const value = Number(document.getElementById('user-weight').value);
+      if (!isValidUserWeight(value)) {
+        document.getElementById('user-weight').value = userWeight;
+        return;
+      }
+      userWeight = value;
+      userWeightUpdatedAt = Date.now();
+      await saveActiveSessionToIDB();
+      if (fileHandle) await persistDataToFile();
     }
 
     function escapeHTML(value) {
@@ -613,14 +684,14 @@
           if (err.name !== 'NotFoundError') throw err;
         }
         if (existingText.trim()) {
-          let existingLogs;
+          let existingData;
           try {
-            existingLogs = JSON.parse(existingText);
+            existingData = parseWorkoutData(JSON.parse(existingText));
           } catch {
             alert("That file already contains data that is not valid workout JSON. It was left unchanged. Choose another file or use Open Existing JSON.");
             return;
           }
-          if (!isValidWorkoutLogs(existingLogs)) {
+          if (!existingData) {
             alert("That file already contains data that is not a workout log. It was left unchanged. Choose another file or use Open Existing JSON.");
             return;
           }
@@ -633,7 +704,7 @@
         }
 
         const writable = await selectedHandle.createWritable();
-        await writable.write('[]');
+        await writable.write(JSON.stringify({ formatVersion: 1, userWeightKg: userWeight, userWeightUpdatedAt, logs: [] }, null, 2));
         await writable.close();
         await saveHandleToIDB(selectedHandle);
         fileHandle = selectedHandle;
@@ -664,17 +735,17 @@
         }
         if (permission !== 'granted') {
           renderFileControls(true);
-          alert("File permission is needed to save. Your workout log was not changed.");
+          alert("File permission is needed to save. Your JSON file was not changed.");
           return false;
         }
 
         const writable = await fileHandle.createWritable();
-        await writable.write(JSON.stringify(savedLogs, null, 2));
+        await writable.write(JSON.stringify({ formatVersion: 1, userWeightKg: userWeight, userWeightUpdatedAt, logs: savedLogs }, null, 2));
         await writable.close();
         return true;
       } catch (err) {
         console.error("Could not save workout JSON file:", err);
-        alert("Could not write to the workout JSON file. Your active workout has been kept on screen.");
+        alert("Could not write to the workout JSON file. Your data remains on this page.");
         return false;
       }
     }
@@ -744,7 +815,12 @@
     }
 
     function updateCalorieRates() {
-      userWeight = parseFloat(document.getElementById('user-weight').value) || 70;
+      const enteredWeight = parseFloat(document.getElementById('user-weight').value);
+      if (isValidUserWeight(enteredWeight)) {
+        userWeight = enteredWeight;
+      } else {
+        document.getElementById('user-weight').value = userWeight;
+      }
 
       const sel = document.getElementById('ex-type');
       sel.options[0].text = `Walking (~3.5 mph) - ${(getCalorieRatePerMin('walking')).toFixed(1)} kcal/min`;
@@ -1237,7 +1313,8 @@
         alert("No saved logs to export!");
         return;
       }
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(savedLogs, null, 2));
+      const backup = { formatVersion: 1, userWeightKg: userWeight, userWeightUpdatedAt, logs: savedLogs };
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backup, null, 2));
       const downloadAnchor = document.createElement('a');
       downloadAnchor.setAttribute("href", dataStr);
       downloadAnchor.setAttribute("download", `workout-tracker-data.json`);
@@ -1253,12 +1330,18 @@
       const reader = new FileReader();
       reader.onload = async function(e) {
         try {
-          const imported = JSON.parse(e.target.result);
-          if (isValidWorkoutLogs(imported)) {
+          const imported = parseWorkoutData(JSON.parse(e.target.result));
+          if (imported) {
             const previousLogs = savedLogs;
-            savedLogs = imported;
+            const previousWeight = userWeight;
+            const previousWeightUpdatedAt = userWeightUpdatedAt;
+            savedLogs = imported.logs;
+            if (imported.userWeightKg !== null) {
+              applyUserWeight(imported.userWeightKg, imported.userWeightUpdatedAt);
+            }
             if (!(await persistDataToFile())) {
               savedLogs = previousLogs;
+              applyUserWeight(previousWeight, previousWeightUpdatedAt, true);
               return;
             }
             renderHistoryLogs();
