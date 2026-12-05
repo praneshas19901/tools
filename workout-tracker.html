@@ -10,13 +10,21 @@
   <link rel="stylesheet" href="assets/inter.css">
   <style>
     body { font-family: 'Inter', sans-serif; }
+    @keyframes help-glow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.25), 0 0 10px rgba(250, 204, 21, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.14), 0 0 24px rgba(250, 204, 21, 0.75); }
+    }
+    .help-attention { animation: help-glow 1.8s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .help-attention { animation: none; outline: 2px solid rgba(250, 204, 21, 0.7); }
+    }
   </style>
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col">
 
   <!-- Header & Navigation -->
   <header class="bg-slate-800 border-b border-slate-700 sticky top-0 z-50">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-y-2">
       <div class="flex items-center space-x-3">
         <div class="bg-indigo-600 p-2 rounded-xl text-white shadow-lg shadow-indigo-500/30">
           <i class="fa-solid font-bold fa-dumbbell text-xl"></i>
@@ -27,6 +35,9 @@
         </div>
       </div>
       <div class="flex items-center space-x-2">
+        <button id="help-button" onclick="openHelp()" class="px-3 py-2 rounded-lg text-sm font-semibold transition bg-yellow-400 hover:bg-yellow-300 text-slate-950 shadow-md shadow-yellow-500/20">
+          <i class="fa-solid fa-circle-question mr-1.5"></i>Help
+        </button>
         <button id="tab-tracker-btn" onclick="switchTab('tracker')" class="px-4 py-2 rounded-lg text-sm font-medium transition bg-indigo-600 text-white shadow-md">
           <i class="fa-solid fa-play mr-1.5"></i>Tracker
         </button>
@@ -36,6 +47,22 @@
       </div>
     </div>
   </header>
+
+  <dialog id="help-dialog" class="w-[min(92vw,42rem)] max-h-[85vh] overflow-y-auto p-0 rounded-2xl bg-slate-800 text-slate-100 border border-slate-600 shadow-2xl backdrop:bg-slate-950/80">
+    <div class="flex items-center justify-between p-5 border-b border-slate-700">
+      <h2 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-circle-question text-yellow-400"></i>Workout Tracker Help</h2>
+      <button onclick="closeHelp()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700" aria-label="Close help">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="p-5 text-sm text-slate-300 space-y-4">
+      <p><strong class="text-slate-100">Set your weight:</strong> Enter your body weight in kilograms before adding exercises. The displayed calorie burn rates are calculated from your weight, so update it if it changes.</p>
+      <p><strong class="text-slate-100">Save your workout:</strong> Adding exercises only places them in the active session. It does not save them to your log. Click <strong>Save Workout Log</strong> when you are finished. Unsaved active exercises can be lost if you close or refresh the page.</p>
+      <p><strong class="text-slate-100">Choose a safe file location:</strong> Create a JSON log file with the name you want, or open a JSON file you already use. Choose a permanent, safe folder and keep the file there. Do not delete, rename, or move it; it contains your workout history. Consider making a separate backup.</p>
+      <p><strong class="text-slate-100">Return to your data:</strong> The app remembers the file handle in this browser using IndexedDB. When you return, it reloads the saved logs from that file. If the browser asks, authorize access again. You can also use <strong>Open Existing JSON</strong> to select the file manually.</p>
+      <p class="text-xs text-slate-400">Direct file access requires a browser that supports the File System Access API, such as recent Chrome or Edge, and a secure context (HTTPS or localhost).</p>
+    </div>
+  </dialog>
 
   <!-- Main Container -->
   <main class="flex-grow max-w-6xl w-full mx-auto p-4 md:p-6 space-y-6">
@@ -93,21 +120,6 @@
         </div>
       </div>
 
-      <!-- App Help -->
-      <details class="bg-slate-800 rounded-2xl border border-slate-700/80 overflow-hidden">
-        <summary class="cursor-pointer list-none p-4 flex items-center justify-between text-sm font-semibold text-slate-100">
-          <span class="flex items-center gap-2"><i class="fa-solid fa-circle-question text-indigo-400"></i>Workout Tracker Help</span>
-          <i class="fa-solid fa-chevron-down text-slate-400 text-xs"></i>
-        </summary>
-        <div class="px-5 pb-5 text-sm text-slate-300 space-y-3">
-          <p><strong class="text-slate-100">Set your weight:</strong> Enter your body weight in kilograms before adding exercises. The displayed calorie burn rates are calculated from your weight, so update it if it changes.</p>
-          <p><strong class="text-slate-100">Save your workout:</strong> Adding exercises only places them in the active session. It does not save them to your log. Click <strong>Save Workout Log</strong> when you are finished. Unsaved active exercises can be lost if you close or refresh the page.</p>
-          <p><strong class="text-slate-100">Choose a safe file location:</strong> Create a JSON log file with the name you want, or open a JSON file you already use. Choose a permanent, safe folder and keep the file there. Do not delete, rename, or move it; it contains your workout history. Consider making a separate backup.</p>
-          <p><strong class="text-slate-100">Return to your data:</strong> The app remembers the file handle in this browser using IndexedDB. When you return, it reloads the saved logs from that file. If the browser asks, authorize access again. You can also use <strong>Open Existing JSON</strong> to select the file manually.</p>
-          <p class="text-xs text-slate-400">Direct file access requires a browser that supports the File System Access API, such as recent Chrome or Edge, and a secure context (HTTPS or localhost).</p>
-        </div>
-      </details>
-
       <!-- Summary Metrics Bar (Reflects selected date totals) -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="bg-slate-800 rounded-2xl p-4 border border-slate-700/80 flex items-center space-x-3">
@@ -161,6 +173,7 @@
               <option value="intensive_weights" selected>Intensive Weight Training - 7.1 kcal/min</option>
               <option value="hiit">HIIT / Intense Cardio - 11.2 kcal/min</option>
               <option value="yoga">Yoga / Stretching - 2.8 kcal/min</option>
+              <option value="swimming">Swimming laps (freestyle, slow/recreational) - 7.1 kcal/min</option>
               <option value="custom">Custom Rate (kcal/min)...</option>
             </select>
           </div>
@@ -270,7 +283,8 @@
       weights: 4.0,
       intensive_weights: 6.0,
       hiit: 9.5,
-      yoga: 2.5
+      yoga: 2.5,
+      swimming: 5.8 // 2024 Adult Compendium: slow, recreational freestyle laps
     };
 
     let activeSession = [];
@@ -296,10 +310,42 @@
       document.getElementById('dashboard-date-picker').value = selectedDashboardDateISO;
       updateCalorieRates();
       autoEstimateDuration();
+      try {
+        if (localStorage.getItem('fitpulse-help-opened') !== 'true') {
+          document.getElementById('help-button').classList.add('help-attention');
+        }
+      } catch (err) {
+        document.getElementById('help-button').classList.add('help-attention');
+      }
 
       // Attempt to automatically restore file handle persistence from IndexedDB
       await tryRestoreFileHandle();
     };
+
+    function openHelp() {
+      const dialog = document.getElementById('help-dialog');
+      const button = document.getElementById('help-button');
+      button.classList.remove('help-attention');
+      try {
+        localStorage.setItem('fitpulse-help-opened', 'true');
+      } catch (err) {
+        // The help dialog still opens when browser storage is unavailable.
+      }
+      if (typeof dialog.showModal === 'function') {
+        dialog.showModal();
+      } else {
+        dialog.setAttribute('open', '');
+      }
+    }
+
+    function closeHelp() {
+      const dialog = document.getElementById('help-dialog');
+      if (typeof dialog.close === 'function') {
+        dialog.close();
+      } else {
+        dialog.removeAttribute('open');
+      }
+    }
 
     // --- IndexedDB Persistence for File Handle ---
     function openIDB() {
@@ -629,6 +675,7 @@
       sel.options[6].text = `Intensive Weight Training - ${(getCalorieRatePerMin('intensive_weights')).toFixed(1)} kcal/min`;
       sel.options[7].text = `HIIT / Intense Cardio - ${(getCalorieRatePerMin('hiit')).toFixed(1)} kcal/min`;
       sel.options[8].text = `Yoga / Stretching - ${(getCalorieRatePerMin('yoga')).toFixed(1)} kcal/min`;
+      sel.options[9].text = `Swimming laps (freestyle, slow/recreational) - ${(getCalorieRatePerMin('swimming')).toFixed(1)} kcal/min`;
     }
 
     function switchTab(tab) {
