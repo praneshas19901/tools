@@ -76,6 +76,16 @@ You have total control over how and where you run these tools:
 
 ---
 
+## ⚠️ Security Disclaimer
+
+These HTML applications receive ongoing security patching and hardening against common web exploits, including cross-site scripting (XSS), cross-site request forgery (CSRF), SQL injection (SQLi), and similar risks where they are applicable. However, no detailed or comprehensive security audit has been performed, and the repository does not cover every possible exploit or vulnerability.
+
+The software is provided **as-is**, without guarantees or warranties of any kind. Users are responsible for evaluating whether it is suitable for their intended use and for securing their own deployments, browser environment, database configuration, credentials, and data.
+
+If you discover an exploit, security issue, or known CVE affecting these applications, please [open a GitHub issue](https://github.com/praneshas19901/tools/issues) so it can receive attention. Please do not include passwords, private keys, sensitive personal data, or confidential production information in a public issue. For a sensitive vulnerability, use GitHub's private vulnerability reporting feature if it is enabled for this repository.
+
+---
+
 ## 💻 Compatibility & Hardware Recommendations
 
 🔑 - **File System Access API** required to be supported by your browser. Should work fine on Firefox\Chrome\Edge\Brave. Check if your browser supports this - read more at [File System Access API](https://developer.chrome.com/docs/capabilities/web-apis/file-system-access).
