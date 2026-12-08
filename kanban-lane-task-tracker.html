@@ -4,18 +4,13 @@
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; media-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'self'; upgrade-insecure-requests">
   <title>Kanban Board Lane-Based Task Tracker</title>
   
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
-  <!-- Google Font: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Local Tailwind runtime and fonts; no third-party page dependencies -->
+  <script src="assets/tailwind-config.js"></script>
+  <script src="assets/tailwind.js"></script>
+  <link rel="stylesheet" href="assets/inter.css">
 
   <style>
     body {
@@ -81,6 +76,37 @@
     ::-webkit-scrollbar-thumb:hover {
       background: rgba(148, 163, 184, 1);
     }
+
+    @media (max-width: 640px) {
+      header .max-w-7xl {
+        align-items: flex-start;
+      }
+      header .flex-wrap {
+        flex-wrap: wrap;
+      }
+      header .px-4 {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+      header button {
+        min-height: 44px;
+      }
+      main.px-4,
+      main.px-6,
+      main.lg\:px-8 {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+      #taskModal > div,
+      #historyModal > div,
+      #helpModal > div {
+        max-height: calc(100vh - 24px);
+        overflow-y: auto;
+      }
+      .task-card {
+        touch-action: pan-y;
+      }
+    }
   </style>
 </head>
 <body class="h-full text-slate-800 flex flex-col antialiased selection:bg-rose-100 selection:text-rose-600">
@@ -104,23 +130,23 @@
 
       <!-- Action Buttons -->
       <div class="flex items-center gap-2">
-        <button onclick="openHistoryModal()" class="flex items-center gap-2 px-3 py-2 bg-slate-100 hover:bg-slate-200/80 text-slate-700 rounded-xl text-xs font-semibold transition-all">
+        <button id="openHistoryButton" class="flex items-center gap-2 px-3 py-2 bg-slate-100 hover:bg-slate-200/80 text-slate-700 rounded-xl text-xs font-semibold transition-all">
           <i data-lucide="history" class="w-4 h-4 text-slate-500"></i>
           <span>Completed</span>
           <span id="historyBadge" class="bg-emerald-500 text-white px-1.5 py-0.2 rounded-full text-[10px] font-bold">0</span>
         </button>
 
-        <button onclick="openHelpModal()" class="flex items-center gap-2 px-3 py-2 bg-slate-100 hover:bg-slate-200/80 text-slate-700 rounded-xl text-xs font-semibold transition-all">
+        <button id="openHelpButton" class="flex items-center gap-2 px-3 py-2 bg-slate-100 hover:bg-slate-200/80 text-slate-700 rounded-xl text-xs font-semibold transition-all">
           <i data-lucide="help-circle" class="w-4 h-4 text-slate-500"></i>
           <span>Help</span>
         </button>
 
-        <button onclick="createInitialJSONFile()" class="flex items-center gap-2 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-sm transition-all" title="Create a new inputs-and-data.json file with sample data">
+        <button id="createJsonButton" class="flex items-center gap-2 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-sm transition-all" title="Create a new inputs-and-data.json file with sample data">
           <i data-lucide="file-plus" class="w-4 h-4"></i>
           <span>Create New JSON</span>
         </button>
 
-        <button onclick="connectLocalJSON()" id="syncBtn" class="flex items-center gap-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-sm transition-all">
+        <button id="syncBtn" class="flex items-center gap-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-sm transition-all">
           <i data-lucide="folder-open" class="w-4 h-4"></i>
           <span id="syncBtnText">Connect JSON File</span>
         </button>
@@ -136,10 +162,10 @@
         <span id="fileStatusText">App is running in single-session mode. Create or connect to <code class="font-bold">inputs-and-data.json</code> for local automatic persistence.</span>
       </div>
       <div class="flex items-center gap-2">
-        <button onclick="createInitialJSONFile()" id="createBannerBtn" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-2.5 py-1 rounded-lg transition-colors">
+        <button id="createBannerBtn" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-2.5 py-1 rounded-lg transition-colors">
           Create inputs-and-data.json
         </button>
-        <button onclick="reconnectFileHandle()" id="reconnectBtn" class="hidden text-xs bg-amber-600 hover:bg-amber-700 text-white font-medium px-2.5 py-1 rounded-lg transition-colors">
+        <button id="reconnectBtn" class="hidden text-xs bg-amber-600 hover:bg-amber-700 text-white font-medium px-2.5 py-1 rounded-lg transition-colors">
           Confirm File Access
         </button>
       </div>
@@ -157,12 +183,12 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <button onclick="sortTasksByDueDate()" class="flex items-center gap-2 px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold rounded-xl text-xs transition-all shadow-2xs">
+        <button id="sortTasksButton" class="flex items-center gap-2 px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold rounded-xl text-xs transition-all shadow-2xs">
           <i data-lucide="arrow-down-narrow-wide" class="w-4 h-4 text-slate-500"></i>
           <span>Sort by Due Date</span>
         </button>
 
-        <button onclick="openTaskModal()" class="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-rose-500 to-indigo-600 hover:from-rose-600 hover:to-indigo-700 text-white font-semibold rounded-xl shadow-sm text-xs transition-all transform active:scale-95">
+        <button id="addTaskButton" class="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-rose-500 to-indigo-600 hover:from-rose-600 hover:to-indigo-700 text-white font-semibold rounded-xl shadow-sm text-xs transition-all transform active:scale-95">
           <i data-lucide="plus" class="w-4 h-4"></i>
           <span>Add New Task</span>
         </button>
@@ -236,17 +262,17 @@
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full p-6 space-y-5 animate-in fade-in zoom-in-95 duration-150">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Add New Task</h3>
-        <button onclick="closeTaskModal()" class="text-slate-400 hover:text-slate-600 rounded-lg p-1 hover:bg-slate-100 transition-colors">
+        <button id="closeTaskModalButton" class="text-slate-400 hover:text-slate-600 rounded-lg p-1 hover:bg-slate-100 transition-colors">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <form id="taskForm" onsubmit="saveTaskFromForm(event)" class="space-y-4">
+      <form id="taskForm" class="space-y-4">
         <input type="hidden" id="taskIdInput">
 
         <div>
           <label for="taskTitle" class="block text-xs font-semibold text-slate-700 mb-1">Task Title *</label>
-          <input type="text" id="taskTitle" required placeholder="e.g., Update system documentation" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all">
+          <input type="text" id="taskTitle" required maxlength="500" placeholder="e.g., Update system documentation" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all">
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -272,18 +298,18 @@
             <span id="progressValDisplay" class="text-xs font-bold text-rose-600">0%</span>
           </div>
           <div class="flex items-center gap-3">
-            <input type="range" id="taskProgress" min="0" max="100" value="0" oninput="updateProgressDisplay(this.value)" class="w-full accent-rose-600 cursor-pointer">
-            <input type="number" id="taskProgressInput" min="0" max="100" value="0" oninput="syncProgressSlider(this.value)" class="w-16 px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs text-center font-bold">
+            <input type="range" id="taskProgress" min="0" max="100" value="0" class="w-full accent-rose-600 cursor-pointer">
+            <input type="number" id="taskProgressInput" min="0" max="100" value="0" class="w-16 px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs text-center font-bold">
           </div>
         </div>
 
         <div>
           <label for="taskNotes" class="block text-xs font-semibold text-slate-700 mb-1">Task Notes & Description</label>
-          <textarea id="taskNotes" rows="3" placeholder="Add optional details, links, or notes..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all"></textarea>
+          <textarea id="taskNotes" rows="3" maxlength="5000" placeholder="Add optional details, links, or notes..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all"></textarea>
         </div>
 
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-          <button type="button" onclick="closeTaskModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-all">Cancel</button>
+          <button type="button" id="cancelTaskModalButton" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-all">Cancel</button>
           <button type="submit" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold shadow-sm transition-all">Save Task</button>
         </div>
       </form>
@@ -303,7 +329,7 @@
             <p class="text-xs text-slate-500">Tasks marked as 100% finished or checked off are safely archived here.</p>
           </div>
         </div>
-        <button onclick="closeHistoryModal()" class="text-slate-400 hover:text-slate-600 rounded-lg p-1 hover:bg-slate-100 transition-colors">
+        <button id="closeHistoryModalButton" class="text-slate-400 hover:text-slate-600 rounded-lg p-1 hover:bg-slate-100 transition-colors">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -315,7 +341,7 @@
 
       <div class="flex justify-between items-center pt-3 border-t border-slate-100">
         <span id="historyModalCount" class="text-xs font-medium text-slate-500">0 archived tasks</span>
-        <button onclick="closeHistoryModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-all">Close Window</button>
+        <button id="closeHistoryFooterButton" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-all">Close Window</button>
       </div>
     </div>
   </div>
@@ -330,7 +356,7 @@
           </div>
           <h3 class="text-lg font-bold text-slate-900">User Guide & Instructions</h3>
         </div>
-        <button onclick="closeHelpModal()" class="text-slate-400 hover:text-slate-600 rounded-lg p-1 hover:bg-slate-100 transition-colors">
+        <button id="closeHelpModalButton" class="text-slate-400 hover:text-slate-600 rounded-lg p-1 hover:bg-slate-100 transition-colors">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -380,13 +406,34 @@
       </div>
 
       <div class="flex justify-end pt-3 border-t border-slate-100">
-        <button onclick="closeHelpModal()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-sm transition-all">Got it, thanks!</button>
+        <button id="closeHelpFooterButton" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-sm transition-all">Got it, thanks!</button>
       </div>
     </div>
   </div>
 
   <!-- JavaScript Logic -->
   <script>
+    // Local icon fallback: prevents any remote icon dependency.
+    if (!window.lucide) {
+      window.lucide = {
+        createIcons() {
+          document.querySelectorAll('[data-lucide]').forEach(icon => {
+            icon.setAttribute('aria-hidden', 'true');
+            icon.textContent = ({
+              kanban: '\u25a6', history: '\u25f3', 'help-circle': '?',
+              'file-plus': '+', 'folder-open': '\u25a1', info: 'i',
+              'arrow-down-narrow-wide': '\u2193', plus: '+', x: '\u00d7',
+              calendar: '\u25a1', 'maximize-2': '\u2922', 'minimize-2': '\u2500',
+              'edit-3': '\u270e', 'trash-2': '\u00d7', 'arrow-up': '\u2191',
+              'arrow-down': '\u2193', 'chevron-down': '\u25be',
+              'check-circle': '\u2713', 'check-circle-2': '\u2713',
+              'rotate-ccw': '\u21ba'
+            })[icon.dataset.lucide] || '\u2022';
+          });
+        }
+      };
+    }
+
     // Priority Lane Configurations
     const LANE_CONFIGS = {
       high: {
@@ -507,6 +554,24 @@
       lucide.createIcons();
       setupDragAndDrop();
 
+      document.getElementById('openHistoryButton')?.addEventListener('click', openHistoryModal);
+      document.getElementById('openHelpButton')?.addEventListener('click', openHelpModal);
+      document.getElementById('createJsonButton')?.addEventListener('click', createInitialJSONFile);
+      document.getElementById('syncBtn')?.addEventListener('click', connectLocalJSON);
+      document.getElementById('createBannerBtn')?.addEventListener('click', createInitialJSONFile);
+      document.getElementById('reconnectBtn')?.addEventListener('click', reconnectFileHandle);
+      document.getElementById('sortTasksButton')?.addEventListener('click', sortTasksByDueDate);
+      document.getElementById('addTaskButton')?.addEventListener('click', () => openTaskModal());
+      document.getElementById('closeTaskModalButton')?.addEventListener('click', closeTaskModal);
+      document.getElementById('cancelTaskModalButton')?.addEventListener('click', closeTaskModal);
+      document.getElementById('closeHistoryModalButton')?.addEventListener('click', closeHistoryModal);
+      document.getElementById('closeHistoryFooterButton')?.addEventListener('click', closeHistoryModal);
+      document.getElementById('closeHelpModalButton')?.addEventListener('click', closeHelpModal);
+      document.getElementById('closeHelpFooterButton')?.addEventListener('click', closeHelpModal);
+      document.getElementById('taskForm')?.addEventListener('submit', saveTaskFromForm);
+      document.getElementById('taskProgress')?.addEventListener('input', event => updateProgressDisplay(event.target.value));
+      document.getElementById('taskProgressInput')?.addEventListener('input', event => syncProgressSlider(event.target.value));
+
       // Listen for window clicks to close move dropdowns
       window.addEventListener('click', (e) => {
         if (!e.target.closest('.move-menu-container')) {
@@ -601,13 +666,44 @@
         if (content.trim()) {
           const parsed = JSON.parse(content);
           if (parsed && Array.isArray(parsed.tasks)) {
-            appData = parsed;
+            appData = normalizeAppData(parsed);
             renderBoard();
           }
         }
       } catch (err) {
         console.error('Failed reading JSON file:', err);
       }
+    }
+
+    function normalizeAppData(value) {
+      const lanes = ['high', 'medium', 'low', 'deprioritized'];
+      const tasks = value.tasks
+        .filter(task => task && typeof task === 'object')
+        .map((task, index) => {
+          const progress = Number.isFinite(Number(task.progress))
+            ? Math.min(100, Math.max(0, Math.round(Number(task.progress))))
+            : 0;
+          const title = typeof task.title === 'string' ? task.title.trim().slice(0, 500) : '';
+          const notes = typeof task.notes === 'string' ? task.notes.trim().slice(0, 5000) : '';
+          const id = typeof task.id === 'string' && /^[A-Za-z0-9_-]{1,100}$/.test(task.id)
+            ? task.id
+            : `task-restored-${index}-${Date.now()}`;
+          const deadline = typeof task.deadline === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(task.deadline)
+            ? task.deadline
+            : '';
+          return {
+            id,
+            title: title || 'Untitled task',
+            lane: lanes.includes(task.lane) ? task.lane : 'deprioritized',
+            deadline,
+            progress,
+            completed: task.completed === true || progress >= 100,
+            minimized: task.minimized === true,
+            notes,
+            completedAt: typeof task.completedAt === 'string' ? task.completedAt.slice(0, 40) : null
+          };
+        });
+      return { tasks };
     }
 
     async function persistData() {
@@ -839,11 +935,20 @@
     function saveTaskFromForm(e) {
       e.preventDefault();
       const id = document.getElementById('taskIdInput').value;
-      const title = document.getElementById('taskTitle').value.trim();
-      const lane = document.getElementById('taskLane').value;
-      const deadline = document.getElementById('taskDeadline').value;
-      const progress = parseInt(document.getElementById('taskProgress').value, 10) || 0;
-      const notes = document.getElementById('taskNotes').value.trim();
+      const title = document.getElementById('taskTitle').value.trim().slice(0, 500);
+      const lane = ['high', 'medium', 'low', 'deprioritized'].includes(document.getElementById('taskLane').value)
+        ? document.getElementById('taskLane').value
+        : 'high';
+      const deadlineValue = document.getElementById('taskDeadline').value;
+      const deadline = /^\d{4}-\d{2}-\d{2}$/.test(deadlineValue) ? deadlineValue : '';
+      const progress = Math.min(100, Math.max(0, parseInt(document.getElementById('taskProgress').value, 10) || 0));
+      const notes = document.getElementById('taskNotes').value.trim().slice(0, 5000);
+
+      if (!title) {
+        alert('Please enter a task title.');
+        document.getElementById('taskTitle').focus();
+        return;
+      }
 
       const isCompleted = progress >= 100;
 

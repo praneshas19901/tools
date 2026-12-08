@@ -16,3 +16,19 @@
     .card.complete-shake{animation:timer-complete-shake 1.8s ease-in-out infinite}
     @keyframes timer-complete-shake{0%,12%,100%{transform:translateX(0)}3%,9%{transform:translateX(-2px) rotate(-.25deg)}6%{transform:translateX(2px) rotate(.25deg)}}
     @media(prefers-reduced-motion:reduce){.card.complete-shake{animation-duration:3s}}
+    @media(max-width:540px){
+      .shell{width:calc(100% - 24px);padding:28px 0 48px}
+      .heading{align-items:flex-start;gap:10px}
+      .heading h1{font-size:32px}
+      .heading p{line-height:1.45}
+      .new-btn{min-height:44px}
+      .top{gap:7px}
+      .tag{display:none}
+      .progress-head{gap:8px}
+      .clock{white-space:nowrap}
+      .bottom{flex-direction:column}
+      .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+      .action{min-height:44px;padding:8px 6px}
+      .more{min-width:44px;min-height:44px}
+      .form-actions button{min-height:44px}
+    }
