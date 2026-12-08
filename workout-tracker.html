@@ -4,6 +4,7 @@
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; media-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'self'; upgrade-insecure-requests">
   <title>FitPulse - Exercise Tracker & Timer</title>
   <script src="assets/tailwind.js"></script>
   <script defer src="assets/fontawesome.js"></script>
@@ -17,6 +18,14 @@
     .help-attention { animation: help-glow 1.8s ease-in-out infinite; }
     @media (prefers-reduced-motion: reduce) {
       .help-attention { animation: none; outline: 2px solid rgba(250, 204, 21, 0.7); }
+    }
+    @media (max-width: 640px) {
+      main { padding-left: 12px; padding-right: 12px; }
+      header .px-4 { padding-left: 12px; padding-right: 12px; }
+      header button, #file-api-controls button, #active-exercise-list button,
+      #history-list button { min-height: 44px; }
+      input, select { min-height: 44px; }
+      #help-dialog { width: calc(100vw - 24px); max-height: calc(100vh - 24px); }
     }
   </style>
 </head>

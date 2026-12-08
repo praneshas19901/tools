@@ -4,6 +4,7 @@
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; media-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'self'; upgrade-insecure-requests">
     <title>Cert & Degree Progress Tracker</title>
     <!-- Local Tailwind CSS, Font Awesome, and Inter font -->
     <script src="assets/tailwind.js"></script>
@@ -56,6 +57,18 @@
             background: rgba(15, 23, 42, 0.6);
             backdrop-filter: blur(8px);
             border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        @media (max-width: 640px) {
+            header .h-16 { height: auto; min-height: 4rem; padding: 0.5rem 0; }
+            header .flex-wrap { flex-wrap: wrap; }
+            header .h-16 { flex-wrap: wrap; height: auto; gap: 0.5rem; }
+            header .h-16 > div:last-child { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+            header .h-16 > div:last-child #file-api-status { max-width: 160px; }
+            #filter-type, #filter-status, #sort-by { min-width: 0; flex: 1 1 120px; }
+            main, #directory-banner { padding-left: 12px; padding-right: 12px; }
+            button, input, select { min-height: 44px; }
+            #export-dropdown { position: fixed; right: 12px; left: 12px; width: auto; }
+            #add-item-modal > div, #notes-modal > div { max-height: calc(100vh - 24px); overflow-y: auto; }
         }
     </style>
 </head>

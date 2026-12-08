@@ -4,6 +4,7 @@
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; media-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'self'; upgrade-insecure-requests">
     <title>Elite Daily Tracker & Routine Manager</title>
     <link href="assets/inter.css" rel="stylesheet">
     <script src="assets/tailwind.js"></script>
@@ -91,6 +92,16 @@
 
         @media (min-width: 768px) {
             #viewManage table { min-width: 700px; }
+        }
+
+        @media (max-width: 640px) {
+            main { padding-left: 12px; padding-right: 12px; }
+            header button, #notification button { min-height: 44px; }
+            input, select, textarea { min-height: 44px; }
+            #helpModal > div, #subtaskModal > div, #taskModal > div {
+                max-height: calc(100vh - 24px);
+                overflow-y: auto;
+            }
         }
     </style>
 </head>
