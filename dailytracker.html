@@ -26,8 +26,8 @@
 
     <!-- Header Navigation -->
     <header class="bg-slate-800/80 backdrop-blur-md border-b border-slate-700 sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 2xl:py-0 min-h-16 flex flex-col gap-2 2xl:flex-row 2xl:items-center 2xl:justify-between">
+            <div class="flex items-center space-x-3 min-w-0">
                 <div class="bg-indigo-600 p-2 rounded-xl text-white shadow-lg shadow-indigo-500/30">
                     <i class="fa-solid fa-bolt-lightning text-lg"></i>
                 </div>
@@ -37,16 +37,16 @@
                 </div>
             </div>
             
-            <div class="flex items-center space-x-3">
+            <div class="w-full min-w-0 flex flex-wrap items-center justify-between gap-2 2xl:w-auto 2xl:flex-nowrap 2xl:justify-end 2xl:gap-3">
                 <!-- Connect / Restore Folder Button -->
                 <button onclick="connectFolder()" id="connectBtn" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold flex items-center shadow transition">
-                    <i class="fa-solid fa-folder-open mr-1.5"></i> Connect Data Folder
+                    <i class="fa-solid fa-folder-open mr-1.5"></i><span class="2xl:hidden">Connect</span><span class="hidden 2xl:inline">Connect Data Folder</span>
                 </button>
 
                 <!-- Help Button Container -->
                 <div class="flex flex-col items-center">
                     <button onclick="openHelpModal()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 rounded-lg text-xs font-semibold flex items-center shadow transition">
-                        <i class="fa-solid fa-circle-question mr-1.5 text-indigo-400"></i> Help & Guide
+                        <i class="fa-solid fa-circle-question mr-1.5 text-indigo-400"></i><span class="2xl:hidden">Help</span><span class="hidden 2xl:inline">Help & Guide</span>
                     </button>
                     <span class="text-[9px] text-slate-400 mt-0.5 font-medium hidden lg:inline">Click here to understand how to use the app</span>
                 </div>
@@ -58,7 +58,7 @@
                 </div>
 
                 <!-- Tabs -->
-                <nav class="hidden md:flex space-x-1 bg-slate-900 p-1 rounded-xl border border-slate-700">
+                <nav class="hidden 2xl:flex space-x-1 bg-slate-900 p-1 rounded-xl border border-slate-700">
                     <button onclick="goToToday()" id="tabTracker" class="px-4 py-1.5 text-sm font-medium rounded-lg transition-all bg-indigo-600 text-white shadow">Today</button>
                     <button onclick="switchTab('history')" id="tabHistory" class="px-4 py-1.5 text-sm font-medium rounded-lg transition-all text-slate-400 hover:text-slate-200">History & Missed</button>
                     <button onclick="switchTab('manage')" id="tabManage" class="px-4 py-1.5 text-sm font-medium rounded-lg transition-all text-slate-400 hover:text-slate-200">Manage Tasks</button>
@@ -67,16 +67,16 @@
             </div>
         </div>
         <!-- Mobile Navigation bar -->
-        <div class="md:hidden flex justify-around bg-slate-900/90 border-t border-slate-800 py-2">
-            <button onclick="goToToday()" id="mobTabTracker" class="text-xs font-medium text-indigo-400 flex flex-col items-center"><i class="fa-solid fa-list-check mb-1"></i>Tracker</button>
-            <button onclick="switchTab('history')" id="mobTabHistory" class="text-xs font-medium text-slate-400 flex flex-col items-center"><i class="fa-solid fa-chart-line mb-1"></i>History</button>
-            <button onclick="switchTab('manage')" id="mobTabManage" class="text-xs font-medium text-slate-400 flex flex-col items-center"><i class="fa-solid fa-sliders mb-1"></i>Manage</button>
-            <button onclick="switchTab('deploy')" id="mobTabDeploy" class="text-xs font-medium text-slate-400 flex flex-col items-center"><i class="fa-brands fa-github mb-1"></i>Deploy</button>
+        <div class="2xl:hidden flex justify-around bg-slate-900/90 border-t border-slate-800 py-2">
+            <button onclick="goToToday()" id="mobTabTracker" class="min-h-11 flex-1 text-xs font-medium text-indigo-400 flex flex-col items-center justify-center"><i class="fa-solid fa-list-check mb-1"></i>Tracker</button>
+            <button onclick="switchTab('history')" id="mobTabHistory" class="min-h-11 flex-1 text-xs font-medium text-slate-400 flex flex-col items-center justify-center"><i class="fa-solid fa-chart-line mb-1"></i>History</button>
+            <button onclick="switchTab('manage')" id="mobTabManage" class="min-h-11 flex-1 text-xs font-medium text-slate-400 flex flex-col items-center justify-center"><i class="fa-solid fa-sliders mb-1"></i>Manage</button>
+            <button onclick="switchTab('deploy')" id="mobTabDeploy" class="min-h-11 flex-1 text-xs font-medium text-slate-400 flex flex-col items-center justify-center"><i class="fa-brands fa-github mb-1"></i>Deploy</button>
         </div>
     </header>
 
     <!-- Main Content Area -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6">
 
         <!-- Notification Banner -->
         <div id="notification" class="hidden p-4 rounded-xl text-sm font-medium shadow-lg transition-all duration-300 flex items-center justify-between">
@@ -90,7 +90,7 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <!-- Day Card & Productive Target Progress -->
                 <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-5 shadow-xl flex flex-col justify-between space-y-4">
-                    <div class="flex items-center justify-between">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <span id="dayNameBadge" class="px-3 py-1 bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 text-xs font-semibold rounded-full">Monday</span>
                         <span id="holidayNotice" class="hidden px-3 py-1 bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-semibold rounded-full">☀️ Rest Day / Holiday</span>
                     </div>
@@ -219,7 +219,7 @@
 
                 <!-- Management Table -->
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
+                    <table class="w-full min-w-[700px] text-left border-collapse">
                         <thead>
                             <tr class="border-b border-slate-700 text-xs font-semibold text-slate-400 uppercase tracking-wider bg-slate-900/40">
                                 <th class="py-3 px-4">Order</th>
@@ -347,7 +347,7 @@
 
     <!-- ADD / EDIT TASK MODAL POPUP -->
     <div id="taskModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
-        <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-lg w-full flex flex-col shadow-2xl transform scale-95 transition-transform duration-300" id="taskModalCard">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto flex flex-col shadow-2xl transform scale-95 transition-transform duration-300" id="taskModalCard">
             <!-- Modal Header -->
             <div class="px-6 py-4 border-b border-slate-700 flex items-center justify-between">
                 <h3 id="taskModalTitle" class="text-lg font-bold text-white">Add New Task</h3>
@@ -361,7 +361,7 @@
                 <input type="hidden" id="editTaskId">
                 
                 <!-- Time Selector Inputs -->
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-medium text-slate-300 mb-1">Start Time</label>
                         <input type="time" id="taskStartTime" required
@@ -415,7 +415,7 @@
 
     <!-- SUBTASK MODAL POPUP -->
     <div id="subtaskModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
-        <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full flex flex-col shadow-2xl transform scale-95 transition-transform duration-300" id="subtaskModalCard">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto flex flex-col shadow-2xl transform scale-95 transition-transform duration-300" id="subtaskModalCard">
             <div class="px-6 py-4 border-b border-slate-700 flex items-center justify-between">
                 <h3 id="subtaskModalTitle" class="text-lg font-bold text-white">Add Subtask</h3>
                 <button onclick="closeSubtaskModal()" class="text-slate-400 hover:text-white transition">
@@ -427,7 +427,7 @@
                 <input type="hidden" id="subtaskParentId">
                 <input type="hidden" id="subtaskId">
                 
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-medium text-slate-300 mb-1">Start Time</label>
                         <input type="time" id="subtaskStartTime" required
@@ -460,7 +460,7 @@
 
     <!-- NOTE MODAL POPUP (SAVED TO TASKS-TRACKER.JSON) -->
     <div id="noteModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
-        <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full flex flex-col shadow-2xl transform scale-95 transition-transform duration-300" id="noteModalCard">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto flex flex-col shadow-2xl transform scale-95 transition-transform duration-300" id="noteModalCard">
             <div class="px-6 py-4 border-b border-slate-700 flex items-center justify-between">
                 <div>
                     <h3 id="noteModalTitle" class="text-lg font-bold text-white">Add Note</h3>
