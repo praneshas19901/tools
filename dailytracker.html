@@ -20,6 +20,78 @@
     <script src="assets/fontawesome.js"></script>
     <style>
         body { font-family: 'Inter', sans-serif; }
+
+        .manage-cell-label { display: none; }
+
+        @media (max-width: 767px) {
+            #viewManage .overflow-x-auto { overflow: visible; }
+            #viewManage table,
+            #viewManage tbody { display: block; width: 100%; }
+            #viewManage thead { display: none; }
+            #viewManage tbody { display: grid; gap: 0.75rem; }
+            #viewManage tbody tr {
+                display: block;
+                overflow: hidden;
+                border: 1px solid rgba(51, 65, 85, 0.8);
+                border-radius: 0.75rem;
+                background: rgba(15, 23, 42, 0.35);
+            }
+            #viewManage tbody td {
+                display: block;
+                width: 100%;
+                padding: 0.75rem 1rem;
+                border-bottom: 1px solid rgba(51, 65, 85, 0.6);
+                text-align: left;
+            }
+            #viewManage tbody td.manage-cell {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 0.75rem;
+            }
+            #viewManage .manage-cell-label {
+                display: block;
+                flex: 0 0 5rem;
+                color: #94a3b8;
+                font-size: 0.65rem;
+                font-weight: 600;
+                letter-spacing: 0.05em;
+                text-transform: uppercase;
+            }
+            #viewManage .manage-cell-value { flex: 1; min-width: 0; }
+            #viewManage tbody td.manage-cell--activity { display: block; }
+            #viewManage .manage-cell--activity .manage-cell-label {
+                margin-bottom: 0.5rem;
+            }
+            #viewManage .manage-subtask-row {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                align-items: center;
+                gap: 0.25rem;
+            }
+            #viewManage .manage-subtask-row > div:first-child {
+                min-width: 0;
+                flex-wrap: wrap;
+            }
+            #viewManage .manage-subtask-row > div:first-child > span:last-child {
+                min-width: 0;
+                overflow-wrap: anywhere;
+            }
+            #viewManage tbody td button {
+                min-width: 2.5rem;
+                min-height: 2.5rem;
+            }
+            #viewManage .manage-cell--actions .manage-cell-value {
+                display: flex;
+                justify-content: flex-end;
+                gap: 0.25rem;
+            }
+            #viewManage tbody td.manage-empty { display: block; text-align: center; }
+        }
+
+        @media (min-width: 768px) {
+            #viewManage table { min-width: 700px; }
+        }
     </style>
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-full flex flex-col transition-colors duration-300">
@@ -204,7 +276,7 @@
 
         <!-- VIEW 3: MANAGE TASKS (ADD, EDIT, DELETE, REORDER, SUBTASKS) -->
         <div id="viewManage" class="hidden space-y-6">
-            <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-6 shadow-xl space-y-6">
+            <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 sm:p-6 shadow-xl space-y-6">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-700 pb-4">
                     <div>
                         <h2 class="text-xl font-bold text-white flex items-center">
@@ -212,14 +284,14 @@
                         </h2>
                         <p class="text-xs text-slate-400 mt-1">Add, edit, delete tasks and nested subtasks in <code class="text-indigo-300">tasks-input.json</code>.</p>
                     </div>
-                    <button onclick="openTaskModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold flex items-center shadow transition">
+                    <button onclick="openTaskModal()" class="w-full sm:w-auto px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold flex items-center justify-center shadow transition">
                         <i class="fa-solid fa-plus mr-1.5"></i> Add New Task
                     </button>
                 </div>
 
                 <!-- Management Table -->
                 <div class="overflow-x-auto">
-                    <table class="w-full min-w-[700px] text-left border-collapse">
+                    <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="border-b border-slate-700 text-xs font-semibold text-slate-400 uppercase tracking-wider bg-slate-900/40">
                                 <th class="py-3 px-4">Order</th>
@@ -1126,7 +1198,7 @@
             if (scheduleData.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="6" class="py-8 text-center text-slate-400">
+                        <td colspan="6" class="manage-empty py-8 text-center text-slate-400">
                             No tasks available. Click <strong class="text-indigo-400">"Add New Task"</strong> to create one.
                         </td>
                     </tr>
@@ -1142,69 +1214,85 @@
 
                 html += `
                     <tr class="hover:bg-slate-700/20 transition">
-                        <td class="py-3 px-4 font-mono text-xs text-slate-400 align-top">
-                            <div class="flex items-center space-x-1 mt-1">
-                                <button onclick="moveTask(${index}, -1)" ${index === 0 ? 'disabled class="opacity-30 cursor-not-allowed text-slate-500"' : 'class="text-indigo-400 hover:text-indigo-300"'} title="Move Up">
-                                    <i class="fa-solid fa-arrow-up text-xs"></i>
-                                </button>
-                                <button onclick="moveTask(${index}, 1)" ${index === scheduleData.length - 1 ? 'disabled class="opacity-30 cursor-not-allowed text-slate-500"' : 'class="text-indigo-400 hover:text-indigo-300"'} title="Move Down">
-                                    <i class="fa-solid fa-arrow-down text-xs"></i>
-                                </button>
-                                <span class="ml-1">${index + 1}</span>
-                            </div>
-                        </td>
-                        <td class="py-3 px-4 font-mono text-xs text-indigo-300 align-top">
-                            <div class="mt-1">${escapeHtml(displayTime)}</div>
-                        </td>
-                        <td class="py-3 px-4 align-top space-y-2">
-                            <div class="font-medium text-slate-200">${escapeHtml(task.activity)}</div>
-                            <div class="text-xs text-slate-400">${escapeHtml(task.desc || '')}</div>
-                            
-                            <div class="pt-2 border-t border-slate-700/50 space-y-1.5">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Subtasks (${subtasks.length})</span>
-                                    <button onclick="openSubtaskModal(${jsArg(task.id)})" class="text-indigo-400 hover:text-indigo-300 text-xs font-medium flex items-center">
-                                        <i class="fa-solid fa-plus text-[10px] mr-1"></i> Add Subtask
+                        <td class="manage-cell py-3 px-4 font-mono text-xs text-slate-400 align-top">
+                            <span class="manage-cell-label">Order</span>
+                            <div class="manage-cell-value">
+                                <div class="flex items-center space-x-1 mt-1">
+                                    <button onclick="moveTask(${index}, -1)" ${index === 0 ? 'disabled class="opacity-30 cursor-not-allowed text-slate-500"' : 'class="text-indigo-400 hover:text-indigo-300"'} title="Move Up" aria-label="Move task up">
+                                        <i class="fa-solid fa-arrow-up text-xs"></i>
                                     </button>
+                                    <button onclick="moveTask(${index}, 1)" ${index === scheduleData.length - 1 ? 'disabled class="opacity-30 cursor-not-allowed text-slate-500"' : 'class="text-indigo-400 hover:text-indigo-300"'} title="Move Down" aria-label="Move task down">
+                                        <i class="fa-solid fa-arrow-down text-xs"></i>
+                                    </button>
+                                    <span class="ml-1">${index + 1}</span>
                                 </div>
-                                ${subtasks.length === 0 ? '<div class="text-[11px] text-slate-500 italic">No subtasks configured</div>' : `
-                                    <div class="space-y-1">
-                                        ${subtasks.map((sub, sIdx) => `
-                                            <div class="flex items-center justify-between bg-slate-900/60 p-1.5 rounded-lg border border-slate-700/60 text-xs">
-                                                <div class="flex items-center space-x-2">
-                                                    <span class="font-mono text-[10px] text-indigo-300 bg-slate-950 px-1.5 py-0.5 rounded border border-slate-800">${escapeHtml(formatTimeRange(sub.startTime, sub.endTime))}</span>
-                                                    <span class="text-slate-200">${escapeHtml(sub.title)}</span>
-                                                </div>
-                                                <div class="flex items-center space-x-1.5">
-                                                    <button onclick="openSubtaskModal(${jsArg(task.id)}, ${jsArg(sub.id)})" class="text-indigo-400 hover:text-indigo-300 p-1" title="Edit Subtask">
-                                                        <i class="fa-solid fa-pen text-[10px]"></i>
-                                                    </button>
-                                                    <button onclick="deleteSubtask(${jsArg(task.id)}, ${jsArg(sub.id)})" class="text-rose-400 hover:text-rose-300 p-1" title="Delete Subtask">
-                                                        <i class="fa-solid fa-trash text-[10px]"></i>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        `).join('')}
+                            </div>
+                        </td>
+                        <td class="manage-cell py-3 px-4 font-mono text-xs text-indigo-300 align-top">
+                            <span class="manage-cell-label">Time Range</span>
+                            <div class="manage-cell-value">
+                                <div class="mt-1">${escapeHtml(displayTime)}</div>
+                            </div>
+                        </td>
+                        <td class="manage-cell manage-cell--activity py-3 px-4 align-top">
+                            <span class="manage-cell-label">Activity & Subtasks</span>
+                            <div class="manage-cell-value space-y-2">
+                                <div class="font-medium text-slate-200 break-words">${escapeHtml(task.activity)}</div>
+                                <div class="text-xs text-slate-400 break-words">${escapeHtml(task.desc || '')}</div>
+
+                                <div class="pt-2 border-t border-slate-700/50 space-y-1.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Subtasks (${subtasks.length})</span>
+                                        <button onclick="openSubtaskModal(${jsArg(task.id)})" class="text-indigo-400 hover:text-indigo-300 text-xs font-medium flex items-center">
+                                            <i class="fa-solid fa-plus text-[10px] mr-1"></i> Add Subtask
+                                        </button>
                                     </div>
-                                `}
+                                    ${subtasks.length === 0 ? '<div class="text-[11px] text-slate-500 italic">No subtasks configured</div>' : `
+                                        <div class="space-y-1">
+                                            ${subtasks.map((sub, sIdx) => `
+                                                <div class="manage-subtask-row flex items-center justify-between bg-slate-900/60 p-1.5 rounded-lg border border-slate-700/60 text-xs">
+                                                    <div class="flex items-center space-x-2">
+                                                        <span class="font-mono text-[10px] text-indigo-300 bg-slate-950 px-1.5 py-0.5 rounded border border-slate-800 shrink-0">${escapeHtml(formatTimeRange(sub.startTime, sub.endTime))}</span>
+                                                        <span class="text-slate-200">${escapeHtml(sub.title)}</span>
+                                                    </div>
+                                                    <div class="flex items-center space-x-1.5">
+                                                        <button onclick="openSubtaskModal(${jsArg(task.id)}, ${jsArg(sub.id)})" class="text-indigo-400 hover:text-indigo-300 p-1" title="Edit Subtask" aria-label="Edit subtask">
+                                                            <i class="fa-solid fa-pen text-[10px]"></i>
+                                                        </button>
+                                                        <button onclick="deleteSubtask(${jsArg(task.id)}, ${jsArg(sub.id)})" class="text-rose-400 hover:text-rose-300 p-1" title="Delete Subtask" aria-label="Delete subtask">
+                                                            <i class="fa-solid fa-trash text-[10px]"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                    `}
+                                </div>
                             </div>
                         </td>
-                        <td class="py-3 px-4 align-top">
-                            <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-900 border border-slate-700 text-slate-300 inline-block mt-1">
-                                ${escapeHtml(task.category)}
-                            </span>
-                        </td>
-                        <td class="py-3 px-4 align-top">
-                            <div class="mt-1">
-                                ${isProd ? '<span class="px-2 py-0.5 bg-indigo-500/10 text-indigo-400 border border-indigo-500/30 text-[10px] rounded-full">Productive</span>' : '<span class="px-2 py-0.5 bg-slate-700/50 text-slate-400 border border-slate-600 text-[10px] rounded-full">Non-Productive</span>'}
+                        <td class="manage-cell py-3 px-4 align-top">
+                            <span class="manage-cell-label">Category</span>
+                            <div class="manage-cell-value">
+                                <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-900 border border-slate-700 text-slate-300 inline-block mt-1">
+                                    ${escapeHtml(task.category)}
+                                </span>
                             </div>
                         </td>
-                        <td class="py-3 px-4 text-right space-x-2 align-top">
-                            <div class="mt-1">
-                                <button onclick="openTaskModal(${jsArg(task.id)})" class="p-1.5 text-indigo-400 hover:text-indigo-300 transition" title="Edit Task">
+                        <td class="manage-cell py-3 px-4 align-top">
+                            <span class="manage-cell-label">Type</span>
+                            <div class="manage-cell-value">
+                                <div class="mt-1">
+                                    ${isProd ? '<span class="px-2 py-0.5 bg-indigo-500/10 text-indigo-400 border border-indigo-500/30 text-[10px] rounded-full">Productive</span>' : '<span class="px-2 py-0.5 bg-slate-700/50 text-slate-400 border border-slate-600 text-[10px] rounded-full">Non-Productive</span>'}
+                                </div>
+                            </div>
+                        </td>
+                        <td class="manage-cell manage-cell--actions py-3 px-4 text-right space-x-2 align-top">
+                            <span class="manage-cell-label">Actions</span>
+                            <div class="manage-cell-value mt-1">
+                                <button onclick="openTaskModal(${jsArg(task.id)})" class="p-1.5 text-indigo-400 hover:text-indigo-300 transition" title="Edit Task" aria-label="Edit task">
                                     <i class="fa-solid fa-pen-to-square"></i>
                                 </button>
-                                <button onclick="deleteTask(${jsArg(task.id)})" class="p-1.5 text-rose-400 hover:text-rose-300 transition" title="Delete Task">
+                                <button onclick="deleteTask(${jsArg(task.id)})" class="p-1.5 text-rose-400 hover:text-rose-300 transition" title="Delete Task" aria-label="Delete task">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             </div>
