@@ -29,6 +29,27 @@ body {
   transform: translateY(-6px);
 }
 
+@media (max-width: 639px) {
+  header .h-16 {
+    height: auto;
+    min-height: 4rem;
+  }
+
+  header a[href="https://github.com/praneshas19901/"] span {
+    display: none;
+  }
+
+  .carousel-slide {
+    padding-left: 3.5rem;
+    padding-right: 3.5rem;
+  }
+
+  #prev-slide,
+  #next-slide {
+    opacity: 1;
+  }
+}
+
 .carousel-slide {
   display: none;
   transition: opacity 0.5s ease-in-out;
