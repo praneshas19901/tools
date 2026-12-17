@@ -34,3 +34,4 @@
       .form-actions button{min-height:48px;min-width:96px}
       .hint{align-self:flex-end}
     }
+    @media(max-width:540px){.heading{flex-wrap:wrap}.new-btn{margin-left:auto;min-height:44px}}
