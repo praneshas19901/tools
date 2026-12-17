@@ -22,13 +22,15 @@
       .heading h1{font-size:32px}
       .heading p{line-height:1.45}
       .new-btn{min-height:44px}
-      .top{gap:7px}
-      .tag{display:none}
-      .progress-head{gap:8px}
-      .clock{white-space:nowrap}
+      .top{gap:6px;flex-wrap:wrap}
+      .name{flex-basis:calc(100% - 110px);font-size:17px}
+      .tag{display:inline-flex;font-size:12px;padding:6px 10px}
+      .progress-head{gap:8px;align-items:flex-start;flex-wrap:wrap;margin-top:18px}
+      .clock{white-space:normal;font-size:14px}
       .bottom{flex-direction:column}
-      .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
-      .action{min-height:44px;padding:8px 6px}
-      .more{min-width:44px;min-height:44px}
-      .form-actions button{min-height:44px}
+      .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:10px}
+      .action{min-height:48px;padding:10px 8px;font-size:14px}
+      .more{min-width:48px;min-height:48px;font-size:16px}
+      .form-actions button{min-height:48px;min-width:96px}
+      .hint{align-self:flex-end}
     }

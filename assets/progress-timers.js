@@ -97,7 +97,7 @@
       const done = elapsed(timer);
       const percent = timer.duration ? Math.min(100, done / timer.duration * 100) : 0;
       const complete = done >= timer.duration;
-      return `<article class="card${complete ? ' complete-shake' : ''}" draggable="true" data-id="${escapeHTML(timer.id)}" style="--accent:${timer.color}"><div class="top"><span class="grip" title="Drag to reorder" aria-label="Drag to reorder">⠿</span><span class="name">${escapeHTML(timer.name)}</span><span class="tag">${timer.running ? 'Running' : complete ? 'Complete' : 'Paused'}</span><button class="more" data-action="edit" title="Edit timer" aria-label="Edit timer">Edit</button><button class="more delete" data-action="delete" title="Delete timer" aria-label="Delete timer">×</button></div><div class="progress-head"><span>${Math.floor(percent)}% complete</span><span class="clock">${fmt(done)} <span style="color:#ffffffb8;font-weight:450">/ ${fmt(timer.duration)}</span></span></div><div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(percent)}"><div class="fill" style="width:${percent}%"></div></div><div class="bottom"><div class="controls">${timer.running ? '<button class="action primary" data-action="pause">Ⅱ Pause</button>' : `<button class="action primary" data-action="start" ${complete ? 'disabled' : ''}>▶ ${complete ? 'Complete' : 'Start'}</button>`}<button class="action" data-action="stop">■ Stop</button><button class="action" data-action="reset">↻ Reset</button></div><span class="hint">Saved on this device</span></div></article>`;
+      return `<article class="card${complete ? ' complete-shake' : ''}" draggable="true" data-id="${escapeHTML(timer.id)}" style="--accent:${timer.color}"><div class="top"><span class="grip" title="Drag to reorder" aria-label="Drag to reorder">&#8944;</span><span class="name">${escapeHTML(timer.name)}</span><span class="tag">${timer.running ? 'Running' : complete ? 'Complete' : 'Paused'}</span><button class="more" data-action="edit" title="Edit timer" aria-label="Edit timer">Edit</button><button class="more delete" data-action="delete" title="Delete timer" aria-label="Delete timer">&times;</button></div><div class="progress-head"><span>${Math.floor(percent)}% complete</span><span class="clock">${fmt(done)} <span style="color:#ffffffb8;font-weight:450">/ ${fmt(timer.duration)}</span></span></div><div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(percent)}"><div class="fill" style="width:${percent}%"></div></div><div class="bottom"><div class="controls">${complete ? '<button class="action primary" data-action="complete">Complete</button>' : timer.running ? '<button class="action primary" data-action="pause">Pause</button>' : '<button class="action primary" data-action="start">Start</button>'}${!complete ? '<button class="action" data-action="stop">Stop</button>' : ''}</div><span class="hint">Saved on this device</span></div></article>`;
     }).join('');
   }
 
@@ -119,14 +119,20 @@
     if (!AudioContextClass) return;
     try {
       if (!audioContext) audioContext = new AudioContextClass();
-      if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+      if (audioContext.state !== 'running') audioContext.resume().catch(() => {});
     } catch { /* Audio is optional when the browser does not allow it. */ }
   }
 
-  function playPing() {
+  function playPing(alarm) {
     if (!audioContext) return;
+    if (alarm && alarms.get(alarm.timerId) !== alarm) return;
     try {
-      if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+      if (audioContext.state !== 'running') {
+        audioContext.resume().then(() => {
+          if (audioContext.state === 'running') playPing(alarm);
+        }).catch(() => {});
+        return;
+      }
       const gain = audioContext.createGain();
       const now = audioContext.currentTime;
       const fundamental = audioContext.createOscillator();
@@ -138,7 +144,7 @@
       overtone.frequency.setValueAtTime(1568, now);
       overtoneGain.gain.setValueAtTime(0.22, now);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.82, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(1, now + 0.012);
       gain.gain.setTargetAtTime(0.0001, now + 0.025, 0.16);
       fundamental.connect(gain);
       overtone.connect(overtoneGain);
@@ -146,8 +152,8 @@
       gain.connect(audioContext.destination);
       fundamental.start(now);
       overtone.start(now);
-      fundamental.stop(now + 0.55);
-      overtone.stop(now + 0.55);
+      fundamental.stop(now + 0.8);
+      overtone.stop(now + 0.8);
     } catch { /* Keep the visual and notification alerts available if sound fails. */ }
   }
 
@@ -166,7 +172,7 @@
     let sent = 0;
     const ping = () => {
       if (alarms.get(timer.id) !== alarm) return;
-      playPing();
+      playPing(alarm);
       sent += 1;
       if (sent < pingsPerRound) {
         alarm.timeout = setTimeout(ping, pingGapMs);
@@ -182,7 +188,7 @@
 
   function startAlarm(timer) {
     clearAlarm(timer.id);
-    const alarm = { repeats: 0, timeout: null };
+    const alarm = { timerId: timer.id, repeats: 0, timeout: null };
     alarms.set(timer.id, alarm);
     runPingRound(timer, alarm);
   }
@@ -222,6 +228,7 @@
 
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
+      if (alarms.size) unlockAudio();
       tabFlashTimers.clear();
       stopTabFlash();
       pendingCompletions.forEach(focusCompletedCard);
@@ -320,7 +327,8 @@
         timer.startedAt = null;
         timer.running = false;
         break;
-      case 'reset':
+      case 'complete':
+        if (elapsed(timer) < timer.duration) return;
         clearAlarm(timer.id);
         clearTabFlash(timer.id);
         timer.elapsed = 0;
