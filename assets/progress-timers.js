@@ -22,6 +22,7 @@
   let dragId = null;
   let notificationPermission = Promise.resolve();
   let audioContext;
+  let wakeLock = null;
 
   const baseTitle = document.title;
   const iconLink = document.querySelector('link[rel~="icon"]') || document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'icon' }));
@@ -123,6 +124,32 @@
     } catch { /* Audio is optional when the browser does not allow it. */ }
   }
 
+  async function requestScreenWakeLock() {
+    if (!('wakeLock' in navigator) || document.hidden) return;
+    try {
+      if (!wakeLock) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      }
+    } catch { /* Wake Lock is optional and depends on browser/device policy. */ }
+  }
+
+  async function releaseScreenWakeLock() {
+    if (!wakeLock) return;
+    try { await wakeLock.release(); } catch { /* The browser may already have released it. */ }
+    wakeLock = null;
+  }
+
+  function updateScreenWakeLock() {
+    if (timers.some(timer => timer.running)) requestScreenWakeLock();
+    else releaseScreenWakeLock();
+  }
+
+  function vibrateForAlarm() {
+    if (!('vibrate' in navigator)) return;
+    try { navigator.vibrate([700, 250, 700, 250, 700]); } catch { /* Vibration is optional. */ }
+  }
+
   function playPing(alarm) {
     if (!audioContext) return;
     if (alarm && alarms.get(alarm.timerId) !== alarm) return;
@@ -161,6 +188,9 @@
     const alarm = alarms.get(id);
     if (alarm) clearTimeout(alarm.timeout);
     alarms.delete(id);
+    if ('vibrate' in navigator) {
+      try { navigator.vibrate(0); } catch { /* Vibration is optional. */ }
+    }
   }
 
   function runPingRound(timer, alarm) {
@@ -173,6 +203,7 @@
     const ping = () => {
       if (alarms.get(timer.id) !== alarm) return;
       playPing(alarm);
+      vibrateForAlarm();
       sent += 1;
       if (sent < pingsPerRound) {
         alarm.timeout = setTimeout(ping, pingGapMs);
@@ -222,13 +253,24 @@
     }
     if ('Notification' in window) {
       const permission = Notification.permission === 'default' ? await notificationPermission : Notification.permission;
-      if (permission === 'granted') new Notification('Timer complete: ' + timer.name, { body: 'Your timer reached 100%.', tag: 'timer-complete-' + timer.id });
+      if (permission === 'granted') {
+        new Notification('Timer complete: ' + timer.name, {
+          body: 'Your timer reached 100%.',
+          tag: 'timer-complete-' + timer.id,
+          renotify: true,
+          requireInteraction: true,
+          silent: false,
+          vibrate: [700, 250, 700, 250, 700],
+          timestamp: Date.now()
+        });
+      }
     }
   }
 
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
       if (alarms.size) unlockAudio();
+      updateScreenWakeLock();
       tabFlashTimers.clear();
       stopTabFlash();
       pendingCompletions.forEach(focusCompletedCard);
@@ -303,6 +345,7 @@
           clearAlarm(timer.id);
           clearTabFlash(timer.id);
           timers = timers.filter(item => item.id !== timer.id);
+          updateScreenWakeLock();
           render();
         } catch { toast('Could not delete this timer.'); }
         return;
@@ -337,6 +380,7 @@
         break;
       default: return;
     }
+    updateScreenWakeLock();
     try { await persist(timer); render(); }
     catch { toast('Could not save this timer. Check browser storage settings.'); }
   });
@@ -385,6 +429,7 @@
       db = await openDB();
       timers = (await load()).map(normalizeTimer).filter(Boolean).sort((a, b) => a.order - b.order);
       render();
+      updateScreenWakeLock();
       setInterval(() => {
         let changed = false;
         const completed = [];
