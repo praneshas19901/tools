@@ -156,7 +156,8 @@
                         </div>
 
                         <!-- Daily Percentage Progress Bar with Hover Tooltip -->
-                        <div class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-700/50 mb-4 space-y-2 relative group cursor-pointer">
+                        <div class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-700/50 mb-4 space-y-2 relative group cursor-pointer"
+                             tabindex="0" @mouseenter="showTooltip($event)" @mouseleave="hideTooltip($event)" @focus="showTooltip($event)" @blur="hideTooltip($event)">
                             <div class="flex justify-between items-center text-xs font-semibold">
                                 <span class="text-slate-600 dark:text-slate-300">Calorie Intake Progress</span>
                                 <span class="font-mono font-bold text-sm" :class="getProgressPercentage() > 100 ? 'text-red-500' : 'text-brand-600 dark:text-brand-400'" x-text="`${getProgressPercentage()}%`"></span>
@@ -173,7 +174,7 @@
                                 <span>100%</span>
                             </div>
                             <!-- Hover Tooltip for Calorie Progress -->
-                            <div class="absolute bottom-full left-0 mb-2 hidden group-hover:block w-72 bg-slate-900 text-white dark:bg-slate-800 dark:text-slate-100 p-3 rounded-xl shadow-xl text-xs z-50 border border-slate-700">
+                            <div data-tooltip role="tooltip" class="fixed hidden w-72 max-w-[calc(100vw-1rem)] max-h-[calc(100vh-1rem)] overflow-y-auto bg-slate-900 text-white dark:bg-slate-800 dark:text-slate-100 p-3 rounded-xl shadow-xl text-xs z-50 border border-slate-700 pointer-events-none">
                                 <p class="font-bold mb-1 border-b border-slate-700 pb-1">Calorie Contributors:</p>
                                 <template x-if="foodEntries.length === 0">
                                     <p class="text-slate-400 italic">No foods logged yet</p>
@@ -215,7 +216,7 @@
                     <h2 class="font-bold text-slate-700 dark:text-slate-200 text-lg mb-2">Macronutrient Targets</h2>
                     <div class="space-y-3">
                         <!-- Protein -->
-                        <div class="relative group cursor-pointer">
+                        <div class="relative group cursor-pointer" tabindex="0" @mouseenter="showTooltip($event)" @mouseleave="hideTooltip($event)" @focus="showTooltip($event)" @blur="hideTooltip($event)">
                             <div class="flex justify-between text-xs font-medium mb-1">
                                 <span class="text-blue-600 dark:text-blue-400 font-semibold">Protein</span>
                                 <span x-text="`${totalProtein}g / ${macroTargets.protein}g`"></span>
@@ -224,7 +225,7 @@
                                 <div class="bg-blue-500 h-full rounded-full transition-all" :style="`width: ${Math.min((totalProtein/(macroTargets.protein||1))*100, 100)}%`"></div>
                             </div>
                             <!-- Hover Tooltip -->
-                            <div class="absolute bottom-full left-0 mb-2 hidden group-hover:block w-64 bg-slate-900 text-white dark:bg-slate-800 dark:text-slate-100 p-3 rounded-xl shadow-xl text-xs z-50 border border-slate-700">
+                            <div data-tooltip role="tooltip" class="fixed hidden w-64 max-w-[calc(100vw-1rem)] max-h-[calc(100vh-1rem)] overflow-y-auto bg-slate-900 text-white dark:bg-slate-800 dark:text-slate-100 p-3 rounded-xl shadow-xl text-xs z-50 border border-slate-700 pointer-events-none">
                                 <p class="font-bold mb-1 border-b border-slate-700 pb-1">Protein Contributors:</p>
                                 <template x-if="getContributingFoods('protein').length === 0">
                                     <p class="text-slate-400 italic">No foods logged yet</p>
@@ -240,7 +241,7 @@
                             </div>
                         </div>
                         <!-- Carbohydrates -->
-                        <div class="relative group cursor-pointer">
+                        <div class="relative group cursor-pointer" tabindex="0" @mouseenter="showTooltip($event)" @mouseleave="hideTooltip($event)" @focus="showTooltip($event)" @blur="hideTooltip($event)">
                             <div class="flex justify-between text-xs font-medium mb-1">
                                 <span class="text-amber-600 dark:text-amber-400 font-semibold">Carbohydrates</span>
                                 <span x-text="`${totalCarbs}g / ${macroTargets.carbs}g`"></span>
@@ -249,7 +250,7 @@
                                 <div class="bg-amber-500 h-full rounded-full transition-all" :style="`width: ${Math.min((totalCarbs/(macroTargets.carbs||1))*100, 100)}%`"></div>
                             </div>
                             <!-- Hover Tooltip -->
-                            <div class="absolute bottom-full left-0 mb-2 hidden group-hover:block w-64 bg-slate-900 text-white dark:bg-slate-800 dark:text-slate-100 p-3 rounded-xl shadow-xl text-xs z-50 border border-slate-700">
+                            <div data-tooltip role="tooltip" class="fixed hidden w-64 max-w-[calc(100vw-1rem)] max-h-[calc(100vh-1rem)] overflow-y-auto bg-slate-900 text-white dark:bg-slate-800 dark:text-slate-100 p-3 rounded-xl shadow-xl text-xs z-50 border border-slate-700 pointer-events-none">
                                 <p class="font-bold mb-1 border-b border-slate-700 pb-1">Carbohydrates Contributors:</p>
                                 <template x-if="getContributingFoods('carbs').length === 0">
                                     <p class="text-slate-400 italic">No foods logged yet</p>
@@ -265,7 +266,7 @@
                             </div>
                         </div>
                         <!-- Fat -->
-                        <div class="relative group cursor-pointer">
+                        <div class="relative group cursor-pointer" tabindex="0" @mouseenter="showTooltip($event)" @mouseleave="hideTooltip($event)" @focus="showTooltip($event)" @blur="hideTooltip($event)">
                             <div class="flex justify-between text-xs font-medium mb-1">
                                 <span class="text-rose-600 dark:text-rose-400 font-semibold">Fat</span>
                                 <span x-text="`${totalFat}g / ${macroTargets.fat}g`"></span>
@@ -274,7 +275,7 @@
                                 <div class="bg-rose-500 h-full rounded-full transition-all" :style="`width: ${Math.min((totalFat/(macroTargets.fat||1))*100, 100)}%`"></div>
                             </div>
                             <!-- Hover Tooltip -->
-                            <div class="absolute bottom-full left-0 mb-2 hidden group-hover:block w-64 bg-slate-900 text-white dark:bg-slate-800 dark:text-slate-100 p-3 rounded-xl shadow-xl text-xs z-50 border border-slate-700">
+                            <div data-tooltip role="tooltip" class="fixed hidden w-64 max-w-[calc(100vw-1rem)] max-h-[calc(100vh-1rem)] overflow-y-auto bg-slate-900 text-white dark:bg-slate-800 dark:text-slate-100 p-3 rounded-xl shadow-xl text-xs z-50 border border-slate-700 pointer-events-none">
                                 <p class="font-bold mb-1 border-b border-slate-700 pb-1">Fat Contributors:</p>
                                 <template x-if="getContributingFoods('fat').length === 0">
                                     <p class="text-slate-400 italic">No foods logged yet</p>
@@ -338,7 +339,8 @@
                 <h2 class="font-bold text-slate-700 dark:text-slate-200 text-lg mb-4">Micronutrients & Electrolytes (RDA Limits)</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                     <!-- Sodium -->
-                    <div class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-700/50 relative group cursor-pointer">
+                    <div class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-700/50 relative group cursor-pointer"
+                         tabindex="0" @mouseenter="showTooltip($event)" @mouseleave="hideTooltip($event)" @focus="showTooltip($event)" @blur="hideTooltip($event)">
                         <div class="flex justify-between text-xs font-semibold mb-1">
                             <span class="text-slate-600 dark:text-slate-300">Sodium</span>
                             <span x-text="`${totalSodium}mg / 2300mg`"></span>
@@ -348,7 +350,7 @@
                         </div>
                         <p class="text-[10px] text-slate-400 mt-1">Limit: &lt;2,300 mg</p>
                         <!-- Hover Tooltip -->
-                        <div class="absolute bottom-full left-0 mb-2 hidden group-hover:block w-64 bg-slate-900 text-white dark:bg-slate-800 dark:text-slate-100 p-3 rounded-xl shadow-xl text-xs z-50 border border-slate-700">
+                        <div data-tooltip role="tooltip" class="fixed hidden w-64 max-w-[calc(100vw-1rem)] max-h-[calc(100vh-1rem)] overflow-y-auto bg-slate-900 text-white dark:bg-slate-800 dark:text-slate-100 p-3 rounded-xl shadow-xl text-xs z-50 border border-slate-700 pointer-events-none">
                             <p class="font-bold mb-1 border-b border-slate-700 pb-1">Sodium Contributors:</p>
                             <template x-if="getContributingFoods('sodium').length === 0">
                                 <p class="text-slate-400 italic">No foods logged yet</p>
@@ -364,7 +366,8 @@
                         </div>
                     </div>
                     <!-- Potassium -->
-                    <div class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-700/50 relative group cursor-pointer">
+                    <div class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-700/50 relative group cursor-pointer"
+                         tabindex="0" @mouseenter="showTooltip($event)" @mouseleave="hideTooltip($event)" @focus="showTooltip($event)" @blur="hideTooltip($event)">
                         <div class="flex justify-between text-xs font-semibold mb-1">
                             <span class="text-slate-600 dark:text-slate-300">Potassium</span>
                             <span x-text="`${totalPotassium}mg / 3400mg`"></span>
@@ -374,7 +377,7 @@
                         </div>
                         <p class="text-[10px] text-slate-400 mt-1">Target: ~3,400 mg</p>
                         <!-- Hover Tooltip -->
-                        <div class="absolute bottom-full left-0 mb-2 hidden group-hover:block w-64 bg-slate-900 text-white dark:bg-slate-800 dark:text-slate-100 p-3 rounded-xl shadow-xl text-xs z-50 border border-slate-700">
+                        <div data-tooltip role="tooltip" class="fixed hidden w-64 max-w-[calc(100vw-1rem)] max-h-[calc(100vh-1rem)] overflow-y-auto bg-slate-900 text-white dark:bg-slate-800 dark:text-slate-100 p-3 rounded-xl shadow-xl text-xs z-50 border border-slate-700 pointer-events-none">
                             <p class="font-bold mb-1 border-b border-slate-700 pb-1">Potassium Contributors:</p>
                             <template x-if="getContributingFoods('potassium').length === 0">
                                 <p class="text-slate-400 italic">No foods logged yet</p>
@@ -390,7 +393,8 @@
                         </div>
                     </div>
                     <!-- Calcium -->
-                    <div class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-700/50 relative group cursor-pointer">
+                    <div class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-700/50 relative group cursor-pointer"
+                         tabindex="0" @mouseenter="showTooltip($event)" @mouseleave="hideTooltip($event)" @focus="showTooltip($event)" @blur="hideTooltip($event)">
                         <div class="flex justify-between text-xs font-semibold mb-1">
                             <span class="text-slate-600 dark:text-slate-300">Calcium</span>
                             <span x-text="`${totalCalcium}mg / 1000mg`"></span>
@@ -400,7 +404,7 @@
                         </div>
                         <p class="text-[10px] text-slate-400 mt-1">Target: 1,000 mg</p>
                         <!-- Hover Tooltip -->
-                        <div class="absolute bottom-full left-0 mb-2 hidden group-hover:block w-64 bg-slate-900 text-white dark:bg-slate-800 dark:text-slate-100 p-3 rounded-xl shadow-xl text-xs z-50 border border-slate-700">
+                        <div data-tooltip role="tooltip" class="fixed hidden w-64 max-w-[calc(100vw-1rem)] max-h-[calc(100vh-1rem)] overflow-y-auto bg-slate-900 text-white dark:bg-slate-800 dark:text-slate-100 p-3 rounded-xl shadow-xl text-xs z-50 border border-slate-700 pointer-events-none">
                             <p class="font-bold mb-1 border-b border-slate-700 pb-1">Calcium Contributors:</p>
                             <template x-if="getContributingFoods('calcium').length === 0">
                                 <p class="text-slate-400 italic">No foods logged yet</p>
@@ -416,7 +420,8 @@
                         </div>
                     </div>
                     <!-- Iron -->
-                    <div class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-700/50 relative group cursor-pointer">
+                    <div class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-700/50 relative group cursor-pointer"
+                         tabindex="0" @mouseenter="showTooltip($event)" @mouseleave="hideTooltip($event)" @focus="showTooltip($event)" @blur="hideTooltip($event)">
                         <div class="flex justify-between text-xs font-semibold mb-1">
                             <span class="text-slate-600 dark:text-slate-300">Iron</span>
                             <span x-text="`${totalIron}mg / 18mg`"></span>
@@ -426,7 +431,7 @@
                         </div>
                         <p class="text-[10px] text-slate-400 mt-1">Target: 18 mg</p>
                         <!-- Hover Tooltip -->
-                        <div class="absolute bottom-full left-0 mb-2 hidden group-hover:block w-64 bg-slate-900 text-white dark:bg-slate-800 dark:text-slate-100 p-3 rounded-xl shadow-xl text-xs z-50 border border-slate-700">
+                        <div data-tooltip role="tooltip" class="fixed hidden w-64 max-w-[calc(100vw-1rem)] max-h-[calc(100vh-1rem)] overflow-y-auto bg-slate-900 text-white dark:bg-slate-800 dark:text-slate-100 p-3 rounded-xl shadow-xl text-xs z-50 border border-slate-700 pointer-events-none">
                             <p class="font-bold mb-1 border-b border-slate-700 pb-1">Iron Contributors:</p>
                             <template x-if="getContributingFoods('iron').length === 0">
                                 <p class="text-slate-400 italic">No foods logged yet</p>
@@ -442,7 +447,8 @@
                         </div>
                     </div>
                     <!-- Vitamin C -->
-                    <div class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-700/50 relative group cursor-pointer">
+                    <div class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-700/50 relative group cursor-pointer"
+                         tabindex="0" @mouseenter="showTooltip($event)" @mouseleave="hideTooltip($event)" @focus="showTooltip($event)" @blur="hideTooltip($event)">
                         <div class="flex justify-between text-xs font-semibold mb-1">
                             <span class="text-slate-600 dark:text-slate-300">Vitamin C</span>
                             <span x-text="`${totalVitaminC}mg / 90mg`"></span>
@@ -452,7 +458,7 @@
                         </div>
                         <p class="text-[10px] text-slate-400 mt-1">Target: 90 mg</p>
                         <!-- Hover Tooltip -->
-                        <div class="absolute bottom-full left-0 mb-2 hidden group-hover:block w-64 bg-slate-900 text-white dark:bg-slate-800 dark:text-slate-100 p-3 rounded-xl shadow-xl text-xs z-50 border border-slate-700">
+                        <div data-tooltip role="tooltip" class="fixed hidden w-64 max-w-[calc(100vw-1rem)] max-h-[calc(100vh-1rem)] overflow-y-auto bg-slate-900 text-white dark:bg-slate-800 dark:text-slate-100 p-3 rounded-xl shadow-xl text-xs z-50 border border-slate-700 pointer-events-none">
                             <p class="font-bold mb-1 border-b border-slate-700 pb-1">Vitamin C Contributors:</p>
                             <template x-if="getContributingFoods('vitaminC').length === 0">
                                 <p class="text-slate-400 italic">No foods logged yet</p>

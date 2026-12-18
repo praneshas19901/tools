@@ -127,6 +127,36 @@
                         }));
                 },
 
+                showTooltip(event) {
+                    const trigger = event.currentTarget;
+                    const tooltip = trigger.querySelector('[data-tooltip]');
+                    if (!tooltip) return;
+
+                    tooltip.style.display = 'block';
+                    requestAnimationFrame(() => {
+                        const triggerRect = trigger.getBoundingClientRect();
+                        const tooltipRect = tooltip.getBoundingClientRect();
+                        const viewportMargin = 8;
+                        const maxLeft = Math.max(viewportMargin, window.innerWidth - tooltipRect.width - viewportMargin);
+                        let left = triggerRect.left + (triggerRect.width - tooltipRect.width) / 2;
+                        left = Math.max(viewportMargin, Math.min(left, maxLeft));
+
+                        let top = triggerRect.top - tooltipRect.height - 8;
+                        if (top < viewportMargin) {
+                            top = triggerRect.bottom + 8;
+                        }
+                        top = Math.max(viewportMargin, Math.min(top, window.innerHeight - tooltipRect.height - viewportMargin));
+
+                        tooltip.style.left = `${left}px`;
+                        tooltip.style.top = `${top}px`;
+                    });
+                },
+
+                hideTooltip(event) {
+                    const tooltip = event.currentTarget.querySelector('[data-tooltip]');
+                    if (tooltip) tooltip.style.display = '';
+                },
+
                 getTodayString() {
                     const today = new Date();
                     return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
